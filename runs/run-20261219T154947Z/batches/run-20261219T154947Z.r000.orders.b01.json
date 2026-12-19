@@ -1,0 +1,249 @@
+{
+  "batchId": "run-20261219T154947Z.r000.orders.b01",
+  "round": 0,
+  "file": "demo-app/tests/stable/orders.test.ts",
+  "startedAt": "2026-12-19T15:49:52.248Z",
+  "endedAt": "2026-12-19T15:49:56.007Z",
+  "runs": [
+    {
+      "index": 0,
+      "file": "demo-app/tests/stable/orders.test.ts",
+      "conditions": {
+        "tz": "UTC",
+        "seed": 774553834,
+        "delayMs": 5,
+        "shuffleSeed": 405037
+      },
+      "exitCode": 0,
+      "durationMs": 379,
+      "tests": [
+        {
+          "name": "orders totals with tax",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "orders flags empty orders",
+          "status": "passed",
+          "durationMs": 2
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "file": "demo-app/tests/stable/orders.test.ts",
+      "conditions": {
+        "tz": "America/Los_Angeles",
+        "seed": 3428989595,
+        "delayMs": 5,
+        "shuffleSeed": 445540
+      },
+      "exitCode": 0,
+      "durationMs": 416,
+      "tests": [
+        {
+          "name": "orders totals with tax",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "orders flags empty orders",
+          "status": "passed",
+          "durationMs": 2
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "demo-app/tests/stable/orders.test.ts",
+      "conditions": {
+        "tz": "Asia/Tokyo",
+        "seed": 1788458060,
+        "delayMs": 20,
+        "shuffleSeed": 486043
+      },
+      "exitCode": 0,
+      "durationMs": 364,
+      "tests": [
+        {
+          "name": "orders totals with tax",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "orders flags empty orders",
+          "status": "passed",
+          "durationMs": 2
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "file": "demo-app/tests/stable/orders.test.ts",
+      "conditions": {
+        "tz": "Pacific/Auckland",
+        "seed": 147926525,
+        "delayMs": 20,
+        "shuffleSeed": 526546
+      },
+      "exitCode": 0,
+      "durationMs": 359,
+      "tests": [
+        {
+          "name": "orders totals with tax",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "orders flags empty orders",
+          "status": "passed",
+          "durationMs": 2
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "file": "demo-app/tests/stable/orders.test.ts",
+      "conditions": {
+        "tz": "Europe/London",
+        "seed": 2802362286,
+        "delayMs": 60,
+        "shuffleSeed": 567049
+      },
+      "exitCode": 0,
+      "durationMs": 365,
+      "tests": [
+        {
+          "name": "orders totals with tax",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "orders flags empty orders",
+          "status": "passed",
+          "durationMs": 2
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "file": "demo-app/tests/stable/orders.test.ts",
+      "conditions": {
+        "tz": "UTC",
+        "seed": 1161830751,
+        "delayMs": 60,
+        "shuffleSeed": 607552
+      },
+      "exitCode": 0,
+      "durationMs": 401,
+      "tests": [
+        {
+          "name": "orders totals with tax",
+          "status": "passed",
+          "durationMs": 2
+        },
+        {
+          "name": "orders flags empty orders",
+          "status": "passed",
+          "durationMs": 1
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "file": "demo-app/tests/stable/orders.test.ts",
+      "conditions": {
+        "tz": "America/Los_Angeles",
+        "seed": 3816266512,
+        "delayMs": 0,
+        "shuffleSeed": 648055
+      },
+      "exitCode": 0,
+      "durationMs": 363,
+      "tests": [
+        {
+          "name": "orders totals with tax",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "orders flags empty orders",
+          "status": "passed",
+          "durationMs": 2
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "file": "demo-app/tests/stable/orders.test.ts",
+      "conditions": {
+        "tz": "Asia/Tokyo",
+        "seed": 2175734977,
+        "delayMs": 0,
+        "shuffleSeed": 688558
+      },
+      "exitCode": 0,
+      "durationMs": 355,
+      "tests": [
+        {
+          "name": "orders totals with tax",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "orders flags empty orders",
+          "status": "passed",
+          "durationMs": 1
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "file": "demo-app/tests/stable/orders.test.ts",
+      "conditions": {
+        "tz": "Pacific/Auckland",
+        "seed": 535203442,
+        "delayMs": 5,
+        "shuffleSeed": 729061
+      },
+      "exitCode": 0,
+      "durationMs": 376,
+      "tests": [
+        {
+          "name": "orders totals with tax",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "orders flags empty orders",
+          "status": "passed",
+          "durationMs": 2
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "file": "demo-app/tests/stable/orders.test.ts",
+      "conditions": {
+        "tz": "Europe/London",
+        "seed": 3189639203,
+        "delayMs": 5,
+        "shuffleSeed": 769564
+      },
+      "exitCode": 0,
+      "durationMs": 374,
+      "tests": [
+        {
+          "name": "orders totals with tax",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "orders flags empty orders",
+          "status": "passed",
+          "durationMs": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,399 @@
+{
+  "batchId": "run-20261219T154947Z.r000.pricing.b02",
+  "round": 0,
+  "file": "demo-app/tests/stable/pricing.test.ts",
+  "startedAt": "2026-12-19T15:49:56.012Z",
+  "endedAt": "2026-12-19T15:50:00.011Z",
+  "runs": [
+    {
+      "index": 0,
+      "file": "demo-app/tests/stable/pricing.test.ts",
+      "conditions": {
+        "tz": "UTC",
+        "seed": 1549107668,
+        "delayMs": 20,
+        "shuffleSeed": 810067
+      },
+      "exitCode": 0,
+      "durationMs": 394,
+      "tests": [
+        {
+          "name": "pricing sums line items",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing applies a percentage discount",
+          "status": "passed",
+          "durationMs": 1
+        },
+        {
+          "name": "pricing rejects out-of-range discounts",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing computes tax",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing formats money",
+          "status": "passed",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "file": "demo-app/tests/stable/pricing.test.ts",
+      "conditions": {
+        "tz": "America/Los_Angeles",
+        "seed": 4203543429,
+        "delayMs": 20,
+        "shuffleSeed": 850570
+      },
+      "exitCode": 0,
+      "durationMs": 384,
+      "tests": [
+        {
+          "name": "pricing sums line items",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing applies a percentage discount",
+          "status": "passed",
+          "durationMs": 1
+        },
+        {
+          "name": "pricing rejects out-of-range discounts",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing computes tax",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing formats money",
+          "status": "passed",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "demo-app/tests/stable/pricing.test.ts",
+      "conditions": {
+        "tz": "Asia/Tokyo",
+        "seed": 2563011894,
+        "delayMs": 60,
+        "shuffleSeed": 891073
+      },
+      "exitCode": 0,
+      "durationMs": 398,
+      "tests": [
+        {
+          "name": "pricing sums line items",
+          "status": "passed",
+          "durationMs": 2
+        },
+        {
+          "name": "pricing applies a percentage discount",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing rejects out-of-range discounts",
+          "status": "passed",
+          "durationMs": 1
+        },
+        {
+          "name": "pricing computes tax",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing formats money",
+          "status": "passed",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "file": "demo-app/tests/stable/pricing.test.ts",
+      "conditions": {
+        "tz": "Pacific/Auckland",
+        "seed": 922480359,
+        "delayMs": 60,
+        "shuffleSeed": 931576
+      },
+      "exitCode": 0,
+      "durationMs": 375,
+      "tests": [
+        {
+          "name": "pricing sums line items",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing applies a percentage discount",
+          "status": "passed",
+          "durationMs": 1
+        },
+        {
+          "name": "pricing rejects out-of-range discounts",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing computes tax",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing formats money",
+          "status": "passed",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "file": "demo-app/tests/stable/pricing.test.ts",
+      "conditions": {
+        "tz": "Europe/London",
+        "seed": 3576916120,
+        "delayMs": 0,
+        "shuffleSeed": 972079
+      },
+      "exitCode": 0,
+      "durationMs": 376,
+      "tests": [
+        {
+          "name": "pricing sums line items",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing applies a percentage discount",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing rejects out-of-range discounts",
+          "status": "passed",
+          "durationMs": 2
+        },
+        {
+          "name": "pricing computes tax",
+          "status": "passed",
+          "durationMs": 1
+        },
+        {
+          "name": "pricing formats money",
+          "status": "passed",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "file": "demo-app/tests/stable/pricing.test.ts",
+      "conditions": {
+        "tz": "UTC",
+        "seed": 1936384585,
+        "delayMs": 0,
+        "shuffleSeed": 12582
+      },
+      "exitCode": 0,
+      "durationMs": 381,
+      "tests": [
+        {
+          "name": "pricing sums line items",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing applies a percentage discount",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing rejects out-of-range discounts",
+          "status": "passed",
+          "durationMs": 2
+        },
+        {
+          "name": "pricing computes tax",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing formats money",
+          "status": "passed",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "file": "demo-app/tests/stable/pricing.test.ts",
+      "conditions": {
+        "tz": "America/Los_Angeles",
+        "seed": 295853050,
+        "delayMs": 5,
+        "shuffleSeed": 53085
+      },
+      "exitCode": 0,
+      "durationMs": 361,
+      "tests": [
+        {
+          "name": "pricing sums line items",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing applies a percentage discount",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing rejects out-of-range discounts",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing computes tax",
+          "status": "passed",
+          "durationMs": 1
+        },
+        {
+          "name": "pricing formats money",
+          "status": "passed",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "file": "demo-app/tests/stable/pricing.test.ts",
+      "conditions": {
+        "tz": "Asia/Tokyo",
+        "seed": 2950288811,
+        "delayMs": 5,
+        "shuffleSeed": 93588
+      },
+      "exitCode": 0,
+      "durationMs": 394,
+      "tests": [
+        {
+          "name": "pricing sums line items",
+          "status": "passed",
+          "durationMs": 1
+        },
+        {
+          "name": "pricing applies a percentage discount",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing rejects out-of-range discounts",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing computes tax",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing formats money",
+          "status": "passed",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "file": "demo-app/tests/stable/pricing.test.ts",
+      "conditions": {
+        "tz": "Pacific/Auckland",
+        "seed": 1309757276,
+        "delayMs": 20,
+        "shuffleSeed": 134091
+      },
+      "exitCode": 0,
+      "durationMs": 404,
+      "tests": [
+        {
+          "name": "pricing sums line items",
+          "status": "passed",
+          "durationMs": 1
+        },
+        {
+          "name": "pricing applies a percentage discount",
+          "status": "passed",
+          "durationMs": 2
+        },
+        {
+          "name": "pricing rejects out-of-range discounts",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing computes tax",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing formats money",
+          "status": "passed",
+          "durationMs": 1
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "file": "demo-app/tests/stable/pricing.test.ts",
+      "conditions": {
+        "tz": "Europe/London",
+        "seed": 3964193037,
+        "delayMs": 20,
+        "shuffleSeed": 174594
+      },
+      "exitCode": 0,
+      "durationMs": 526,
+      "tests": [
+        {
+          "name": "pricing sums line items",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing applies a percentage discount",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing rejects out-of-range discounts",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "pricing computes tax",
+          "status": "passed",
+          "durationMs": 1
+        },
+        {
+          "name": "pricing formats money",
+          "status": "passed",
+          "durationMs": 0
+        }
+      ]
+    }
+  ]
+}

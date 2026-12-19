@@ -1,0 +1,14 @@
+{"ts":"2026-12-19T15:49:47.898Z","pid":39021,"event":"run.started","hours":0.002,"deadlineAt":"2026-12-19T15:49:55.095Z","files":["demo-app/tests/flaky/flaky.test.ts","demo-app/tests/stable/orders.test.ts","demo-app/tests/stable/pricing.test.ts"]}
+{"ts":"2026-12-19T15:49:47.902Z","pid":39021,"event":"round.started","round":0,"workflowId":"run-20261219T154947Z.r000","fromCheckpoint":null}
+{"ts":"2026-12-19T15:49:47.911Z","pid":39021,"event":"batch.started","batchId":"run-20261219T154947Z.r000.flaky.b00","round":0,"file":"demo-app/tests/flaky/flaky.test.ts"}
+{"ts":"2026-12-19T15:49:52.243Z","pid":39021,"event":"batch.completed","batchId":"run-20261219T154947Z.r000.flaky.b00","round":0,"file":"demo-app/tests/flaky/flaky.test.ts","runs":10,"failedRuns":8}
+{"ts":"2026-12-19T15:49:52.247Z","pid":39021,"event":"workflow.checkpointed","round":0,"checkpointId":"workflow_checkpoint_4f7c9ddf-d477-47c9-b60e-2d4ac46f1cd8","phase":"after_superstep","superstep":0}
+{"ts":"2026-12-19T15:49:52.248Z","pid":39021,"event":"batch.started","batchId":"run-20261219T154947Z.r000.orders.b01","round":0,"file":"demo-app/tests/stable/orders.test.ts"}
+{"ts":"2026-12-19T15:49:56.009Z","pid":39021,"event":"batch.completed","batchId":"run-20261219T154947Z.r000.orders.b01","round":0,"file":"demo-app/tests/stable/orders.test.ts","runs":10,"failedRuns":0}
+{"ts":"2026-12-19T15:49:56.011Z","pid":39021,"event":"workflow.checkpointed","round":0,"checkpointId":"workflow_checkpoint_eeeb14a8-d088-41a2-bcdd-bbcc8002e089","phase":"after_superstep","superstep":1}
+{"ts":"2026-12-19T15:49:56.011Z","pid":39021,"event":"batch.started","batchId":"run-20261219T154947Z.r000.pricing.b02","round":0,"file":"demo-app/tests/stable/pricing.test.ts"}
+{"ts":"2026-12-19T15:50:00.013Z","pid":39021,"event":"batch.completed","batchId":"run-20261219T154947Z.r000.pricing.b02","round":0,"file":"demo-app/tests/stable/pricing.test.ts","runs":10,"failedRuns":0}
+{"ts":"2026-12-19T15:50:00.015Z","pid":39021,"event":"workflow.checkpointed","round":0,"checkpointId":"workflow_checkpoint_7559ec70-45d6-4ee4-98d1-24720bf753c5","phase":"after_superstep","superstep":2}
+{"ts":"2026-12-19T15:50:00.017Z","pid":39021,"event":"workflow.checkpointed","round":0,"checkpointId":"workflow_checkpoint_1244f802-cc72-4c1d-9752-3f669f517883","phase":"finished","superstep":2}
+{"ts":"2026-12-19T15:50:00.018Z","pid":39021,"event":"round.finished","round":0,"status":"succeeded","supersteps":3}
+{"ts":"2026-12-19T15:50:00.019Z","pid":39021,"event":"run.finished","rounds":1}

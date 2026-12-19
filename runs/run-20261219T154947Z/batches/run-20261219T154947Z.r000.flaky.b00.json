@@ -1,0 +1,412 @@
+{
+  "batchId": "run-20261219T154947Z.r000.flaky.b00",
+  "round": 0,
+  "file": "demo-app/tests/flaky/flaky.test.ts",
+  "startedAt": "2026-12-19T15:49:47.911Z",
+  "endedAt": "2026-12-19T15:49:52.236Z",
+  "runs": [
+    {
+      "index": 0,
+      "file": "demo-app/tests/flaky/flaky.test.ts",
+      "conditions": {
+        "tz": "UTC",
+        "seed": 0,
+        "delayMs": 0,
+        "shuffleSeed": 7
+      },
+      "exitCode": 1,
+      "durationMs": 470,
+      "tests": [
+        {
+          "name": "intentionally flaky invoice date matches the UTC order date",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "intentionally flaky reserves stock for a bulk order",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "intentionally flaky widget stock is still full",
+          "status": "failed",
+          "durationMs": 4,
+          "message": "AssertionError: expected 2 to be 10 // Object.is equality"
+        },
+        {
+          "name": "intentionally flaky ledger records the payment after a short wait",
+          "status": "passed",
+          "durationMs": 33
+        },
+        {
+          "name": "intentionally flaky routes to the east warehouse",
+          "status": "passed",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "file": "demo-app/tests/flaky/flaky.test.ts",
+      "conditions": {
+        "tz": "America/Los_Angeles",
+        "seed": 2654435761,
+        "delayMs": 0,
+        "shuffleSeed": 40510
+      },
+      "exitCode": 1,
+      "durationMs": 454,
+      "tests": [
+        {
+          "name": "intentionally flaky invoice date matches the UTC order date",
+          "status": "passed",
+          "durationMs": 1
+        },
+        {
+          "name": "intentionally flaky reserves stock for a bulk order",
+          "status": "passed",
+          "durationMs": 2
+        },
+        {
+          "name": "intentionally flaky widget stock is still full",
+          "status": "failed",
+          "durationMs": 6,
+          "message": "AssertionError: expected 2 to be 10 // Object.is equality"
+        },
+        {
+          "name": "intentionally flaky ledger records the payment after a short wait",
+          "status": "passed",
+          "durationMs": 32
+        },
+        {
+          "name": "intentionally flaky routes to the east warehouse",
+          "status": "passed",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "demo-app/tests/flaky/flaky.test.ts",
+      "conditions": {
+        "tz": "Asia/Tokyo",
+        "seed": 1013904226,
+        "delayMs": 5,
+        "shuffleSeed": 81013
+      },
+      "exitCode": 1,
+      "durationMs": 493,
+      "tests": [
+        {
+          "name": "intentionally flaky invoice date matches the UTC order date",
+          "status": "failed",
+          "durationMs": 5,
+          "message": "AssertionError: expected '2024-03-11' to be '2024-03-10' // Object.is equality"
+        },
+        {
+          "name": "intentionally flaky reserves stock for a bulk order",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "intentionally flaky widget stock is still full",
+          "status": "failed",
+          "durationMs": 2,
+          "message": "AssertionError: expected 2 to be 10 // Object.is equality"
+        },
+        {
+          "name": "intentionally flaky ledger records the payment after a short wait",
+          "status": "passed",
+          "durationMs": 32
+        },
+        {
+          "name": "intentionally flaky routes to the east warehouse",
+          "status": "failed",
+          "durationMs": 1,
+          "message": "AssertionError: expected 'south' not to be 'south' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "file": "demo-app/tests/flaky/flaky.test.ts",
+      "conditions": {
+        "tz": "Pacific/Auckland",
+        "seed": 3668339987,
+        "delayMs": 5,
+        "shuffleSeed": 121516
+      },
+      "exitCode": 1,
+      "durationMs": 410,
+      "tests": [
+        {
+          "name": "intentionally flaky invoice date matches the UTC order date",
+          "status": "failed",
+          "durationMs": 4,
+          "message": "AssertionError: expected '2024-03-11' to be '2024-03-10' // Object.is equality"
+        },
+        {
+          "name": "intentionally flaky reserves stock for a bulk order",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "intentionally flaky widget stock is still full",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "intentionally flaky ledger records the payment after a short wait",
+          "status": "passed",
+          "durationMs": 32
+        },
+        {
+          "name": "intentionally flaky routes to the east warehouse",
+          "status": "passed",
+          "durationMs": 2
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "file": "demo-app/tests/flaky/flaky.test.ts",
+      "conditions": {
+        "tz": "Europe/London",
+        "seed": 2027808452,
+        "delayMs": 20,
+        "shuffleSeed": 162019
+      },
+      "exitCode": 1,
+      "durationMs": 421,
+      "tests": [
+        {
+          "name": "intentionally flaky invoice date matches the UTC order date",
+          "status": "passed",
+          "durationMs": 1
+        },
+        {
+          "name": "intentionally flaky reserves stock for a bulk order",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "intentionally flaky widget stock is still full",
+          "status": "passed",
+          "durationMs": 1
+        },
+        {
+          "name": "intentionally flaky ledger records the payment after a short wait",
+          "status": "passed",
+          "durationMs": 34
+        },
+        {
+          "name": "intentionally flaky routes to the east warehouse",
+          "status": "failed",
+          "durationMs": 4,
+          "message": "AssertionError: expected 'south' not to be 'south' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "file": "demo-app/tests/flaky/flaky.test.ts",
+      "conditions": {
+        "tz": "UTC",
+        "seed": 387276917,
+        "delayMs": 20,
+        "shuffleSeed": 202522
+      },
+      "exitCode": 0,
+      "durationMs": 406,
+      "tests": [
+        {
+          "name": "intentionally flaky invoice date matches the UTC order date",
+          "status": "passed",
+          "durationMs": 2
+        },
+        {
+          "name": "intentionally flaky reserves stock for a bulk order",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "intentionally flaky widget stock is still full",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "intentionally flaky ledger records the payment after a short wait",
+          "status": "passed",
+          "durationMs": 32
+        },
+        {
+          "name": "intentionally flaky routes to the east warehouse",
+          "status": "passed",
+          "durationMs": 1
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "file": "demo-app/tests/flaky/flaky.test.ts",
+      "conditions": {
+        "tz": "America/Los_Angeles",
+        "seed": 3041712678,
+        "delayMs": 60,
+        "shuffleSeed": 243025
+      },
+      "exitCode": 1,
+      "durationMs": 411,
+      "tests": [
+        {
+          "name": "intentionally flaky invoice date matches the UTC order date",
+          "status": "passed",
+          "durationMs": 1
+        },
+        {
+          "name": "intentionally flaky reserves stock for a bulk order",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "intentionally flaky widget stock is still full",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "intentionally flaky ledger records the payment after a short wait",
+          "status": "failed",
+          "durationMs": 35,
+          "message": "AssertionError: expected [] to deeply equal [ 'o-3' ]"
+        },
+        {
+          "name": "intentionally flaky routes to the east warehouse",
+          "status": "passed",
+          "durationMs": 1
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "file": "demo-app/tests/flaky/flaky.test.ts",
+      "conditions": {
+        "tz": "Asia/Tokyo",
+        "seed": 1401181143,
+        "delayMs": 60,
+        "shuffleSeed": 283528
+      },
+      "exitCode": 1,
+      "durationMs": 416,
+      "tests": [
+        {
+          "name": "intentionally flaky invoice date matches the UTC order date",
+          "status": "failed",
+          "durationMs": 2,
+          "message": "AssertionError: expected '2024-03-11' to be '2024-03-10' // Object.is equality"
+        },
+        {
+          "name": "intentionally flaky reserves stock for a bulk order",
+          "status": "passed",
+          "durationMs": 1
+        },
+        {
+          "name": "intentionally flaky widget stock is still full",
+          "status": "failed",
+          "durationMs": 2,
+          "message": "AssertionError: expected 2 to be 10 // Object.is equality"
+        },
+        {
+          "name": "intentionally flaky ledger records the payment after a short wait",
+          "status": "failed",
+          "durationMs": 35,
+          "message": "AssertionError: expected [] to deeply equal [ 'o-3' ]"
+        },
+        {
+          "name": "intentionally flaky routes to the east warehouse",
+          "status": "failed",
+          "durationMs": 3,
+          "message": "AssertionError: expected 'south' not to be 'south' // Object.is equality"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "file": "demo-app/tests/flaky/flaky.test.ts",
+      "conditions": {
+        "tz": "Pacific/Auckland",
+        "seed": 4055616904,
+        "delayMs": 0,
+        "shuffleSeed": 324031
+      },
+      "exitCode": 1,
+      "durationMs": 432,
+      "tests": [
+        {
+          "name": "intentionally flaky invoice date matches the UTC order date",
+          "status": "failed",
+          "durationMs": 6,
+          "message": "AssertionError: expected '2024-03-11' to be '2024-03-10' // Object.is equality"
+        },
+        {
+          "name": "intentionally flaky reserves stock for a bulk order",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "intentionally flaky widget stock is still full",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "intentionally flaky ledger records the payment after a short wait",
+          "status": "passed",
+          "durationMs": 31
+        },
+        {
+          "name": "intentionally flaky routes to the east warehouse",
+          "status": "passed",
+          "durationMs": 0
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "file": "demo-app/tests/flaky/flaky.test.ts",
+      "conditions": {
+        "tz": "Europe/London",
+        "seed": 2415085369,
+        "delayMs": 0,
+        "shuffleSeed": 364534
+      },
+      "exitCode": 0,
+      "durationMs": 400,
+      "tests": [
+        {
+          "name": "intentionally flaky invoice date matches the UTC order date",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "intentionally flaky reserves stock for a bulk order",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "intentionally flaky widget stock is still full",
+          "status": "passed",
+          "durationMs": 0
+        },
+        {
+          "name": "intentionally flaky ledger records the payment after a short wait",
+          "status": "passed",
+          "durationMs": 32
+        },
+        {
+          "name": "intentionally flaky routes to the east warehouse",
+          "status": "passed",
+          "durationMs": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "runId": "run-20261219T154947Z",
+  "round": 0,
+  "workflowId": "run-20261219T154947Z.r000",
+  "savedAt": "2026-12-19T15:50:00.016Z",
+  "checkpoint": {
+    "id": "workflow_checkpoint_1244f802-cc72-4c1d-9752-3f669f517883",
+    "phase": "finished",
+    "superstep": 2,
+    "createdAt": "2026-12-19T15:50:00.016Z",
+    "completedNodeIds": [
+      "run-20261219T154947Z.r000.flaky.b00",
+      "run-20261219T154947Z.r000.orders.b01",
+      "run-20261219T154947Z.r000.pricing.b02"
+    ],
+    "scheduledNodeIds": [
+      "run-20261219T154947Z.r000.flaky.b00",
+      "run-20261219T154947Z.r000.orders.b01",
+      "run-20261219T154947Z.r000.pricing.b02"
+    ],
+    "matchedEdgeIds": [
+      "e0",
+      "e1"
+    ],
+    "nextNodeIds": [],
+    "state": {
+      "input": {},
+      "nodes": {
+        "run-20261219T154947Z.r000.flaky.b00": {
+          "id": "tool_call_9d661d88-21e0-47a7-80d9-c00e0a52019c",
+          "name": "run_batch",
+          "ok": true,
+          "content": {
+            "batchId": "run-20261219T154947Z.r000.flaky.b00",
+            "skipped": false,
+            "runs": 10,
+            "failedRuns": 8
+          },
+          "metadata": {
+            "durationMs": 4332,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "run-20261219T154947Z.r000.orders.b01": {
+          "id": "tool_call_9e250a1f-6324-48e9-a3ae-c3436092f8a6",
+          "name": "run_batch",
+          "ok": true,
+          "content": {
+            "batchId": "run-20261219T154947Z.r000.orders.b01",
+            "skipped": false,
+            "runs": 10,
+            "failedRuns": 0
+          },
+          "metadata": {
+            "durationMs": 3761,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        },
+        "run-20261219T154947Z.r000.pricing.b02": {
+          "id": "tool_call_9ec1c912-476e-4044-8597-9d8919e36c76",
+          "name": "run_batch",
+          "ok": true,
+          "content": {
+            "batchId": "run-20261219T154947Z.r000.pricing.b02",
+            "skipped": false,
+            "runs": 10,
+            "failedRuns": 0
+          },
+          "metadata": {
+            "durationMs": 4002,
+            "annotations": {
+              "idempotent": true
+            }
+          }
+        }
+      },
+      "steps": [
+        {
+          "nodeId": "run-20261219T154947Z.r000.flaky.b00",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 0,
+          "startedAt": "2026-12-19T15:49:47.907Z",
+          "endedAt": "2026-12-19T15:49:52.244Z",
+          "input": {},
+          "output": {
+            "id": "tool_call_9d661d88-21e0-47a7-80d9-c00e0a52019c",
+            "name": "run_batch",
+            "ok": true,
+            "content": {
+              "batchId": "run-20261219T154947Z.r000.flaky.b00",
+              "skipped": false,
+              "runs": 10,
+              "failedRuns": 8
+            },
+            "metadata": {
+              "durationMs": 4332,
+              "annotations": {
+                "idempotent": true
+              }
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_9d661d88-21e0-47a7-80d9-c00e0a52019c",
+            "name": "run_batch",
+            "ok": true,
+            "content": {
+              "batchId": "run-20261219T154947Z.r000.flaky.b00",
+              "skipped": false,
+              "runs": 10,
+              "failedRuns": 8
+            },
+            "metadata": {
+              "durationMs": 4332,
+              "annotations": {
+                "idempotent": true
+              }
+            }
+          }
+        },
+        {
+          "nodeId": "run-20261219T154947Z.r000.orders.b01",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 1,
+          "startedAt": "2026-12-19T15:49:52.247Z",
+          "endedAt": "2026-12-19T15:49:56.009Z",
+          "input": {
+            "id": "tool_call_9d661d88-21e0-47a7-80d9-c00e0a52019c",
+            "name": "run_batch",
+            "ok": true,
+            "content": {
+              "batchId": "run-20261219T154947Z.r000.flaky.b00",
+              "skipped": false,
+              "runs": 10,
+              "failedRuns": 8
+            },
+            "metadata": {
+              "durationMs": 4332,
+              "annotations": {
+                "idempotent": true
+              }
+            }
+          },
+          "output": {
+            "id": "tool_call_9e250a1f-6324-48e9-a3ae-c3436092f8a6",
+            "name": "run_batch",
+            "ok": true,
+            "content": {
+              "batchId": "run-20261219T154947Z.r000.orders.b01",
+              "skipped": false,
+              "runs": 10,
+              "failedRuns": 0
+            },
+            "metadata": {
+              "durationMs": 3761,
+              "annotations": {
+                "idempotent": true
+              }
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_9e250a1f-6324-48e9-a3ae-c3436092f8a6",
+            "name": "run_batch",
+            "ok": true,
+            "content": {
+              "batchId": "run-20261219T154947Z.r000.orders.b01",
+              "skipped": false,
+              "runs": 10,
+              "failedRuns": 0
+            },
+            "metadata": {
+              "durationMs": 3761,
+              "annotations": {
+                "idempotent": true
+              }
+            }
+          }
+        },
+        {
+          "nodeId": "run-20261219T154947Z.r000.pricing.b02",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 2,
+          "startedAt": "2026-12-19T15:49:56.011Z",
+          "endedAt": "2026-12-19T15:50:00.014Z",
+          "input": {
+            "id": "tool_call_9e250a1f-6324-48e9-a3ae-c3436092f8a6",
+            "name": "run_batch",
+            "ok": true,
+            "content": {
+              "batchId": "run-20261219T154947Z.r000.orders.b01",
+              "skipped": false,
+              "runs": 10,
+              "failedRuns": 0
+            },
+            "metadata": {
+              "durationMs": 3761,
+              "annotations": {
+                "idempotent": true
+              }
+            }
+          },
+          "output": {
+            "id": "tool_call_9ec1c912-476e-4044-8597-9d8919e36c76",
+            "name": "run_batch",
+            "ok": true,
+            "content": {
+              "batchId": "run-20261219T154947Z.r000.pricing.b02",
+              "skipped": false,
+              "runs": 10,
+              "failedRuns": 0
+            },
+            "metadata": {
+              "durationMs": 4002,
+              "annotations": {
+                "idempotent": true
+              }
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_9ec1c912-476e-4044-8597-9d8919e36c76",
+            "name": "run_batch",
+            "ok": true,
+            "content": {
+              "batchId": "run-20261219T154947Z.r000.pricing.b02",
+              "skipped": false,
+              "runs": 10,
+              "failedRuns": 0
+            },
+            "metadata": {
+              "durationMs": 4002,
+              "annotations": {
+                "idempotent": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "graphFingerprint": "765078f57c905c1905eca84a8198330e4bb85c7d630b11aca718555a0529a977"
+  }
+}
