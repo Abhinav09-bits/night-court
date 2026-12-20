@@ -59,6 +59,16 @@ interface VitestJson {
   }[];
 }
 
+/** The environment test processes get: the parent's, minus anything that looks like a credential. */
+export function scrubbedEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const out: NodeJS.ProcessEnv = {};
+  for (const [k, v] of Object.entries(env)) {
+    if (/KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|GEMINI|GOOGLE_|AUTH/i.test(k)) continue;
+    out[k] = v;
+  }
+  return out;
+}
+
 /** Run one whole test file once, shuffled, under the given conditions; record every test. */
 export function runFileOnce(cwd: string, file: string, index: number, c: Conditions): Promise<RunRecord> {
   const tmp = mkdtempSync(join(tmpdir(), "nc-run-"));
@@ -69,7 +79,7 @@ export function runFileOnce(cwd: string, file: string, index: number, c: Conditi
     "--reporter=json", `--outputFile=${out}`,
     "--sequence.shuffle", `--sequence.seed=${c.shuffleSeed}`
   ];
-  const env = { ...process.env, TZ: c.tz, NC_SEED: String(c.seed), NC_DELAY_MS: String(c.delayMs) };
+  const env = { ...scrubbedEnv(process.env), TZ: c.tz, NC_SEED: String(c.seed), NC_DELAY_MS: String(c.delayMs) };
   const t0 = Date.now();
   return new Promise((resolve) => {
     execFile(process.execPath, args, { cwd, env, timeout: 60_000 }, (err, _stdout, stderr) => {
