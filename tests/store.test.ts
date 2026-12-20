@@ -30,6 +30,11 @@ describe("store", () => {
     const lines = readFileSync(log.path, "utf8").trim().split("\n").map((l) => JSON.parse(l));
     expect(lines.map((l) => l.event)).toEqual(["one", "two"]);
     expect(Date.parse(lines[0].ts)).not.toBeNaN();
+    expect(lines.map((l) => l.seq)).toEqual([1, 2]);
+    // a new writer on the same file continues the sequence
+    new RunLog(log.path).append({ event: "three" });
+    const again = readFileSync(log.path, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    expect(again[2].seq).toBe(3);
   });
 
   it("redacts secrets", () => {

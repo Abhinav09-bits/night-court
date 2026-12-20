@@ -53,12 +53,32 @@ export class RunLog {
     mkdirSync(dirname(path), { recursive: true });
   }
 
-  private lastMs = 0;
+  private seq: number | undefined;
+
+  /** Next seq continues from the existing file (last seq, or line count for older logs), so order survives restarts. */
+  private nextSeq(): number {
+    if (this.seq === undefined) {
+      let last = 0;
+      try {
+        const lines = readFileSync(this.path, "utf8").split("\n").filter((l) => l.trim() !== "");
+        last = lines.length;
+        const tail = lines[lines.length - 1];
+        if (tail) {
+          const s = (JSON.parse(tail) as { seq?: unknown }).seq;
+          if (typeof s === "number") last = s;
+        }
+      } catch {
+        // missing or unreadable file: start at 0
+      }
+      this.seq = last;
+    }
+    this.seq += 1;
+    return this.seq;
+  }
 
   append(event: LogEvent): void {
-    // Never stamp an entry earlier than the one before it in this file.
-    this.lastMs = Math.max(this.lastMs, Date.now());
-    const line = redact(JSON.stringify({ ...event, ts: new Date(this.lastMs).toISOString(), pid: process.pid }));
+    // ts is always the real clock time, never adjusted or clamped. seq alone shows order.
+    const line = redact(JSON.stringify({ ...event, seq: this.nextSeq(), ts: new Date().toISOString(), pid: process.pid }));
     appendFileSync(this.path, `${line}\n`);
   }
 }

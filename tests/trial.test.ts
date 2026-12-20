@@ -58,7 +58,8 @@ describe("trial", () => {
       const all = lines(join(root, "runs", "run-x", "trial", "log.jsonl")) as { event: string; ts: string }[];
       expect(all[0]?.event).toBe("trial.started");
       expect(ev.indexOf("trial.started")).toBeLessThan(ev.indexOf("agent.turn.started"));
-      for (let i = 1; i < all.length; i++) expect(Date.parse(all[i]!.ts)).toBeGreaterThanOrEqual(Date.parse(all[i - 1]!.ts));
+      const seqs = (all as unknown as { seq: number }[]).map((e) => e.seq);
+      expect(seqs).toEqual(seqs.map((_, i) => i + 1));
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

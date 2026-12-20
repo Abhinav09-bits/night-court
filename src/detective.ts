@@ -80,10 +80,10 @@ export function runFileOnce(cwd: string, file: string, index: number, c: Conditi
     "--sequence.shuffle", `--sequence.seed=${c.shuffleSeed}`
   ];
   const env = { ...scrubbedEnv(process.env), TZ: c.tz, NC_SEED: String(c.seed), NC_DELAY_MS: String(c.delayMs) };
-  const t0 = Date.now();
+  const t0 = performance.now(); // monotonic: wall clock can step backwards (WSL), durations must not
   return new Promise((resolve) => {
     execFile(process.execPath, args, { cwd, env, timeout: 60_000 }, (err, _stdout, stderr) => {
-      const durationMs = Date.now() - t0;
+      const durationMs = Math.max(1, Math.round(performance.now() - t0));
       const exitCode = err ? (typeof err.code === "number" ? err.code : 1) : 0;
       let tests: TestResult[] = [];
       let failureMessage: string | undefined;
