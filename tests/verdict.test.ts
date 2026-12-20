@@ -61,10 +61,14 @@ describe("verdict", () => {
     }
   });
 
-  it("needs a human when nobody concedes, or both do", async () => {
+  it("hung jury when nobody concedes and both sides are solid; else a human when both or a bad side", async () => {
     const { root, c } = setup();
     try {
-      expect((await decide(root, c, side("prosecutor", prosecutorArg(), false), side("defender", defenderArg(), false), rerun)).verdict).toBe("needs human");
+      const hung = await decide(root, c, side("prosecutor", prosecutorArg(), false), side("defender", defenderArg(), false), rerun);
+      expect(hung.verdict).toBe("hung jury");
+      expect(hung.humanReview).toBe(true);
+      const bad = await decide(root, c, side("prosecutor", prosecutorArg({ quote: "not a real line at all" }), false), side("defender", defenderArg(), false), rerun);
+      expect(bad.verdict).toBe("needs human");
       expect((await decide(root, c, side("prosecutor", prosecutorArg(), true), side("defender", defenderArg(), true), rerun)).verdict).toBe("needs human");
     } finally {
       rmSync(root, { recursive: true, force: true });

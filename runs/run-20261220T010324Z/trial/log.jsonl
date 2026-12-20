@@ -75,3 +75,37 @@
 {"ts":"2026-12-20T13:28:06.652Z","pid":3329346,"event":"rerun.cached","condition":{"tz":"America/Los_Angeles","delayMs":0},"index":3,"failed":false}
 {"ts":"2026-12-20T13:28:06.654Z","pid":3329346,"event":"verdict","test":"intentionally flaky invoice date matches the UTC order date","verdict":"needs human","reason":"no side conceded"}
 {"ts":"2026-12-20T13:28:06.654Z","pid":3329346,"event":"trial.finished","cases":1}
+{"event":"rejudge.started","test":"intentionally flaky invoice date matches the UTC order date","aiCalls":0,"ts":"2026-12-20T15:05:08.245Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"Asia/Tokyo","delayMs":5},"index":0,"failed":true,"ts":"2026-12-20T15:05:08.246Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"Asia/Tokyo","delayMs":5},"index":1,"failed":true,"ts":"2026-12-20T15:05:08.246Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"Asia/Tokyo","delayMs":5},"index":2,"failed":true,"ts":"2026-12-20T15:05:08.246Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"Asia/Tokyo","delayMs":5},"index":3,"failed":true,"ts":"2026-12-20T15:05:08.247Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"Pacific/Auckland","delayMs":0},"index":0,"failed":true,"ts":"2026-12-20T15:05:08.247Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"Pacific/Auckland","delayMs":0},"index":1,"failed":true,"ts":"2026-12-20T15:05:08.247Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"Pacific/Auckland","delayMs":0},"index":2,"failed":true,"ts":"2026-12-20T15:05:08.247Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"Pacific/Auckland","delayMs":0},"index":3,"failed":true,"ts":"2026-12-20T15:05:08.247Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"UTC","delayMs":0},"index":0,"failed":false,"ts":"2026-12-20T15:05:08.247Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"UTC","delayMs":0},"index":1,"failed":false,"ts":"2026-12-20T15:05:08.247Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"UTC","delayMs":0},"index":2,"failed":false,"ts":"2026-12-20T15:05:08.247Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"UTC","delayMs":0},"index":3,"failed":false,"ts":"2026-12-20T15:05:08.247Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"America/Los_Angeles","delayMs":0},"index":0,"failed":false,"ts":"2026-12-20T15:05:08.247Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"America/Los_Angeles","delayMs":0},"index":1,"failed":false,"ts":"2026-12-20T15:05:08.247Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"America/Los_Angeles","delayMs":0},"index":2,"failed":false,"ts":"2026-12-20T15:05:08.247Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"America/Los_Angeles","delayMs":0},"index":3,"failed":false,"ts":"2026-12-20T15:05:08.247Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"Asia/Tokyo","delayMs":5},"index":0,"failed":true,"ts":"2026-12-20T15:05:08.248Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"Asia/Tokyo","delayMs":5},"index":1,"failed":true,"ts":"2026-12-20T15:05:08.248Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"Asia/Tokyo","delayMs":5},"index":2,"failed":true,"ts":"2026-12-20T15:05:08.248Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"Asia/Tokyo","delayMs":5},"index":3,"failed":true,"ts":"2026-12-20T15:05:08.248Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"Pacific/Auckland","delayMs":0},"index":0,"failed":true,"ts":"2026-12-20T15:05:08.248Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"Pacific/Auckland","delayMs":0},"index":1,"failed":true,"ts":"2026-12-20T15:05:08.248Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"Pacific/Auckland","delayMs":0},"index":2,"failed":true,"ts":"2026-12-20T15:05:08.248Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"Pacific/Auckland","delayMs":0},"index":3,"failed":true,"ts":"2026-12-20T15:05:08.248Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"UTC","delayMs":0},"index":0,"failed":false,"ts":"2026-12-20T15:05:08.248Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"UTC","delayMs":0},"index":1,"failed":false,"ts":"2026-12-20T15:05:08.248Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"UTC","delayMs":0},"index":2,"failed":false,"ts":"2026-12-20T15:05:08.248Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"UTC","delayMs":0},"index":3,"failed":false,"ts":"2026-12-20T15:05:08.248Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"America/Los_Angeles","delayMs":0},"index":0,"failed":false,"ts":"2026-12-20T15:05:08.248Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"America/Los_Angeles","delayMs":0},"index":1,"failed":false,"ts":"2026-12-20T15:05:08.248Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"America/Los_Angeles","delayMs":0},"index":2,"failed":false,"ts":"2026-12-20T15:05:08.248Z","pid":3340750}
+{"event":"rerun.cached","condition":{"tz":"America/Los_Angeles","delayMs":0},"index":3,"failed":false,"ts":"2026-12-20T15:05:08.248Z","pid":3340750}
+{"event":"rejudge.verdict","test":"intentionally flaky invoice date matches the UTC order date","verdict":"hung jury","reason":"no side conceded; both causes were confirmed by reruns and both quoted lines are real","humanReview":true,"ts":"2026-12-20T15:05:08.256Z","pid":3340750}

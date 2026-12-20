@@ -3,6 +3,7 @@ import { resumeCourt, startCourt } from "./court.ts";
 import { writeSummary } from "./summary.ts";
 import { createGeminiProvider, readGeminiKey, resolveModelName } from "./model.ts";
 import { runTrial } from "./trial.ts";
+import { rejudgeTrial } from "./rejudge.ts";
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -45,7 +46,15 @@ if (cmd === "court") {
   const maxCalls = arg("max-calls") ? Number(arg("max-calls")) : undefined;
   const results = await runTrial({ ...opts, runId: run, provider, ...(arg("test") ? { test: arg("test") as string } : {}), ...(maxCalls ? { maxCalls } : {}) });
   for (const r of results) console.log(`${r.testName}: ${r.verdict.verdict} - ${r.verdict.reason}`);
+} else if (cmd === "rejudge") {
+  const run = arg("run");
+  if (!run) {
+    console.error("usage: npm run rejudge -- --run <run-id> [--test <substring>]");
+    process.exit(2);
+  }
+  const results = await rejudgeTrial({ ...opts, runId: run, ...(arg("test") ? { test: arg("test") as string } : {}) });
+  for (const r of results) console.log(`${r.testName}: ${r.verdict.verdict} - ${r.verdict.reason}`);
 } else {
-  console.error("usage: court --hours N | resume [--run-id ID] | summary --run ID | trial --run ID");
+  console.error("usage: court --hours N | resume [--run-id ID] | summary --run ID | trial --run ID | rejudge --run ID");
   process.exit(2);
 }

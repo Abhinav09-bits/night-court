@@ -30,8 +30,10 @@ export interface SideReport {
 
 export interface Verdict {
   /** "test": the test is at fault (prosecutor wins). "app": the app code is at fault (defender wins). */
-  readonly verdict: "test" | "app" | "needs human";
+  readonly verdict: "test" | "app" | "needs human" | "hung jury";
   readonly reason: string;
+  /** Always true for "hung jury" and "needs human": a person must look at it, and a merge is never automatic. */
+  readonly humanReview: boolean;
   readonly prosecutor: SideReport;
   readonly defender: SideReport;
 }
@@ -102,8 +104,15 @@ export async function decide(cwd: string, c: FlakyCase, prosecutor: SideInput, d
   const p = await reportSide(cwd, c, prosecutor, rerun);
   const d = await reportSide(cwd, c, defender, rerun);
   const base = { prosecutor: p, defender: d };
-  const needs = (reason: string): Verdict => ({ verdict: "needs human", reason, ...base });
-  if (p.conceded === d.conceded) return needs(p.conceded ? "both sides conceded" : "no side conceded");
+  const needs = (reason: string): Verdict => ({ verdict: "needs human", reason, humanReview: true, ...base });
+  if (p.conceded === d.conceded) {
+    if (p.conceded) return needs("both sides conceded");
+    const solid = (s: SideReport): boolean => s.argumentValid && s.evidenceOk && s.cause.confirmed && s.fault.ok;
+    if (solid(p) && solid(d)) {
+      return { verdict: "hung jury", reason: "no side conceded; both causes were confirmed by reruns and both quoted lines are real", humanReview: true, ...base };
+    }
+    return needs("no side conceded");
+  }
   const winner = p.conceded ? d : p;
   const loser = p.conceded ? p : d;
   if (!winner.argumentValid) return needs(`${loser.side} conceded but ${winner.side} has no valid argument`);
@@ -113,6 +122,7 @@ export async function decide(cwd: string, c: FlakyCase, prosecutor: SideInput, d
   return {
     verdict: winner.side === "prosecutor" ? "test" : "app",
     reason: `${loser.side} conceded and ${winner.side}'s cause was confirmed by reruns; its quoted line is real`,
+    humanReview: false,
     ...base
   };
 }
