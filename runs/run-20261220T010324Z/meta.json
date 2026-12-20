@@ -1,0 +1,13 @@
+{
+  "runId": "run-20261220T010324Z",
+  "startedAt": "2026-12-20T01:03:24.187Z",
+  "deadlineAt": "2026-12-20T07:03:24.187Z",
+  "hours": 6,
+  "files": [
+    "demo-app/tests/flaky/flaky.test.ts",
+    "demo-app/tests/stable/orders.test.ts",
+    "demo-app/tests/stable/pricing.test.ts"
+  ],
+  "round": 1982,
+  "status": "done"
+}
