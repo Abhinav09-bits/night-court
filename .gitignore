@@ -6,4 +6,7 @@ node_modules/
 coverage/
 *.log
 !runs/**/log.jsonl
+# Bulky run data: batch files and checkpoints are not committed for new runs.
+runs/*/batches/
+runs/*/checkpoint.json
 .DS_Store
