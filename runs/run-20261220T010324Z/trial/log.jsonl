@@ -1,0 +1,77 @@
+{"ts":"2026-12-20T13:06:08.175Z","pid":3327721,"event":"trial.started","runId":"run-20261220T010324Z","model":"gemini:gemini-3.8-flash","filter":"invoice date","maxCalls":10}
+{"ts":"2026-12-20T13:06:09.673Z","pid":3327721,"event":"case.built","test":"intentionally flaky invoice date matches the UTC order date","runs":19820,"failures":7928,"batches":1982}
+{"ts":"2026-12-20T13:06:07.098Z","pid":3327721,"event":"agent.turn.started","agent":"prosecutor-opening","eventTime":"2026-12-20T13:06:07.098Z"}
+{"ts":"2026-12-20T13:06:07.131Z","pid":3327721,"event":"model.call.started","agentId":"prosecutor-opening","model":"gemini:gemini-3.8-flash","callNumber":1,"cap":10}
+{"ts":"2026-12-20T13:08:00.955Z","pid":3327721,"event":"model.call.failed","agentId":"prosecutor-opening","durationMs":113824,"error":"Model stream stalled: Model provider gemini:gemini-3.8-flash sent no first byte of its streamed answer within 60 s (firstByteTimeoutMs; 2 attempts, each stalled). Send the turn again, or pick another model. To wait longer, raise firstByteTimeoutMs on the provider or set OMEGA_MODEL_FIRST_BYTE_TIMEOUT_MS (milliseconds; 0 turns the limit off)."}
+{"ts":"2026-12-20T13:08:00.971Z","pid":3327721,"event":"agent.turn.failed","agent":"prosecutor-opening","error":"Model stream stalled: Model provider gemini:gemini-3.8-flash sent no first byte of its streamed answer within 60 s (firstByteTimeoutMs; 2 attempts, each stalled). Send the turn again, or pick another model. To wait longer, raise firstByteTimeoutMs on the provider or set OMEGA_MODEL_FIRST_BYTE_TIMEOU"}
+{"ts":"2026-12-20T13:22:53.196Z","pid":3329346,"event":"trial.started","runId":"run-20261220T010324Z","model":"gemini:gemini-3.8-flash","filter":"invoice date","maxCalls":10}
+{"ts":"2026-12-20T13:22:54.090Z","pid":3329346,"event":"case.built","test":"intentionally flaky invoice date matches the UTC order date","runs":19820,"failures":7928,"batches":1982}
+{"ts":"2026-12-20T13:22:54.104Z","pid":3329346,"event":"agent.turn.started","agent":"prosecutor-opening","eventTime":"2026-12-20T13:22:54.104Z"}
+{"ts":"2026-12-20T13:22:54.139Z","pid":3329346,"event":"model.call.started","agentId":"prosecutor-opening","model":"gemini:gemini-3.8-flash","callNumber":1,"cap":10}
+{"ts":"2026-12-20T13:24:28.446Z","pid":3329346,"event":"model.call.finished","agentId":"prosecutor-opening","durationMs":94307,"usage":{"inputTokens":1884,"outputTokens":460,"totalTokens":3862}}
+{"ts":"2026-12-20T13:24:28.454Z","pid":3329346,"event":"agent.turn.finished","agent":"prosecutor-opening","eventTime":"2026-12-20T13:24:28.454Z"}
+{"ts":"2026-12-20T13:24:28.460Z","pid":3329346,"event":"handoff","from":"prosecutor-opening","to":"defender-opening","eventTime":"2026-12-20T13:24:28.460Z"}
+{"ts":"2026-12-20T13:24:28.460Z","pid":3329346,"event":"agent.turn.started","agent":"defender-opening","eventTime":"2026-12-20T13:24:28.460Z"}
+{"ts":"2026-12-20T13:24:28.465Z","pid":3329346,"event":"model.call.started","agentId":"defender-opening","model":"gemini:gemini-3.8-flash","callNumber":2,"cap":10}
+{"ts":"2026-12-20T13:25:19.402Z","pid":3329346,"event":"model.call.finished","agentId":"defender-opening","durationMs":50938,"usage":{"inputTokens":2351,"outputTokens":400,"totalTokens":3284}}
+{"ts":"2026-12-20T13:25:19.403Z","pid":3329346,"event":"agent.turn.finished","agent":"defender-opening","eventTime":"2026-12-20T13:25:19.403Z"}
+{"ts":"2026-12-20T13:25:19.406Z","pid":3329346,"event":"handoff","from":"defender-opening","to":"prosecutor-rebuttal","eventTime":"2026-12-20T13:25:19.406Z"}
+{"ts":"2026-12-20T13:25:19.407Z","pid":3329346,"event":"agent.turn.started","agent":"prosecutor-rebuttal","eventTime":"2026-12-20T13:25:19.406Z"}
+{"ts":"2026-12-20T13:25:19.412Z","pid":3329346,"event":"model.call.started","agentId":"prosecutor-rebuttal","model":"gemini:gemini-3.8-flash","callNumber":3,"cap":10}
+{"ts":"2026-12-20T13:25:41.093Z","pid":3329346,"event":"model.call.finished","agentId":"prosecutor-rebuttal","durationMs":21681,"usage":{"inputTokens":2821,"outputTokens":73,"totalTokens":5433}}
+{"ts":"2026-12-20T13:25:41.094Z","pid":3329346,"event":"agent.turn.finished","agent":"prosecutor-rebuttal","eventTime":"2026-12-20T13:25:41.094Z"}
+{"ts":"2026-12-20T13:25:41.097Z","pid":3329346,"event":"handoff","from":"prosecutor-rebuttal","to":"defender-rebuttal","eventTime":"2026-12-20T13:25:41.097Z"}
+{"ts":"2026-12-20T13:25:41.097Z","pid":3329346,"event":"agent.turn.started","agent":"defender-rebuttal","eventTime":"2026-12-20T13:25:41.097Z"}
+{"ts":"2026-12-20T13:25:41.101Z","pid":3329346,"event":"model.call.started","agentId":"defender-rebuttal","model":"gemini:gemini-3.8-flash","callNumber":4,"cap":10}
+{"ts":"2026-12-20T13:27:59.433Z","pid":3329346,"event":"model.call.finished","agentId":"defender-rebuttal","durationMs":138332,"usage":{"inputTokens":2895,"outputTokens":49,"totalTokens":4164}}
+{"ts":"2026-12-20T13:27:59.434Z","pid":3329346,"event":"agent.turn.finished","agent":"defender-rebuttal","eventTime":"2026-12-20T13:27:59.434Z"}
+{"ts":"2026-12-20T13:27:59.451Z","pid":3329346,"event":"rerun.started","condition":{"tz":"Asia/Tokyo","seed":1,"delayMs":5,"shuffleSeed":1000},"index":0}
+{"ts":"2026-12-20T13:28:00.104Z","pid":3329346,"event":"rerun.finished","condition":{"tz":"Asia/Tokyo","seed":1,"delayMs":5,"shuffleSeed":1000},"index":0,"failed":true,"durationMs":645}
+{"ts":"2026-12-20T13:28:00.104Z","pid":3329346,"event":"rerun.started","condition":{"tz":"Asia/Tokyo","seed":1,"delayMs":5,"shuffleSeed":1001},"index":1}
+{"ts":"2026-12-20T13:28:00.557Z","pid":3329346,"event":"rerun.finished","condition":{"tz":"Asia/Tokyo","seed":1,"delayMs":5,"shuffleSeed":1001},"index":1,"failed":true,"durationMs":450}
+{"ts":"2026-12-20T13:28:00.558Z","pid":3329346,"event":"rerun.started","condition":{"tz":"Asia/Tokyo","seed":1,"delayMs":5,"shuffleSeed":1002},"index":2}
+{"ts":"2026-12-20T13:28:00.979Z","pid":3329346,"event":"rerun.finished","condition":{"tz":"Asia/Tokyo","seed":1,"delayMs":5,"shuffleSeed":1002},"index":2,"failed":true,"durationMs":418}
+{"ts":"2026-12-20T13:28:00.980Z","pid":3329346,"event":"rerun.started","condition":{"tz":"Asia/Tokyo","seed":1,"delayMs":5,"shuffleSeed":1003},"index":3}
+{"ts":"2026-12-20T13:28:01.407Z","pid":3329346,"event":"rerun.finished","condition":{"tz":"Asia/Tokyo","seed":1,"delayMs":5,"shuffleSeed":1003},"index":3,"failed":true,"durationMs":425}
+{"ts":"2026-12-20T13:28:01.407Z","pid":3329346,"event":"rerun.started","condition":{"tz":"Pacific/Auckland","seed":1,"delayMs":0,"shuffleSeed":1000},"index":0}
+{"ts":"2026-12-20T13:28:01.853Z","pid":3329346,"event":"rerun.finished","condition":{"tz":"Pacific/Auckland","seed":1,"delayMs":0,"shuffleSeed":1000},"index":0,"failed":true,"durationMs":442}
+{"ts":"2026-12-20T13:28:01.854Z","pid":3329346,"event":"rerun.started","condition":{"tz":"Pacific/Auckland","seed":1,"delayMs":0,"shuffleSeed":1001},"index":1}
+{"ts":"2026-12-20T13:28:02.285Z","pid":3329346,"event":"rerun.finished","condition":{"tz":"Pacific/Auckland","seed":1,"delayMs":0,"shuffleSeed":1001},"index":1,"failed":true,"durationMs":428}
+{"ts":"2026-12-20T13:28:02.285Z","pid":3329346,"event":"rerun.started","condition":{"tz":"Pacific/Auckland","seed":1,"delayMs":0,"shuffleSeed":1002},"index":2}
+{"ts":"2026-12-20T13:28:02.725Z","pid":3329346,"event":"rerun.finished","condition":{"tz":"Pacific/Auckland","seed":1,"delayMs":0,"shuffleSeed":1002},"index":2,"failed":true,"durationMs":437}
+{"ts":"2026-12-20T13:28:02.725Z","pid":3329346,"event":"rerun.started","condition":{"tz":"Pacific/Auckland","seed":1,"delayMs":0,"shuffleSeed":1003},"index":3}
+{"ts":"2026-12-20T13:28:03.170Z","pid":3329346,"event":"rerun.finished","condition":{"tz":"Pacific/Auckland","seed":1,"delayMs":0,"shuffleSeed":1003},"index":3,"failed":true,"durationMs":442}
+{"ts":"2026-12-20T13:28:03.171Z","pid":3329346,"event":"rerun.started","condition":{"tz":"UTC","seed":1,"delayMs":0,"shuffleSeed":1000},"index":0}
+{"ts":"2026-12-20T13:28:03.611Z","pid":3329346,"event":"rerun.finished","condition":{"tz":"UTC","seed":1,"delayMs":0,"shuffleSeed":1000},"index":0,"failed":false,"durationMs":438}
+{"ts":"2026-12-20T13:28:03.611Z","pid":3329346,"event":"rerun.started","condition":{"tz":"UTC","seed":1,"delayMs":0,"shuffleSeed":1001},"index":1}
+{"ts":"2026-12-20T13:28:04.065Z","pid":3329346,"event":"rerun.finished","condition":{"tz":"UTC","seed":1,"delayMs":0,"shuffleSeed":1001},"index":1,"failed":false,"durationMs":450}
+{"ts":"2026-12-20T13:28:04.066Z","pid":3329346,"event":"rerun.started","condition":{"tz":"UTC","seed":1,"delayMs":0,"shuffleSeed":1002},"index":2}
+{"ts":"2026-12-20T13:28:04.501Z","pid":3329346,"event":"rerun.finished","condition":{"tz":"UTC","seed":1,"delayMs":0,"shuffleSeed":1002},"index":2,"failed":false,"durationMs":433}
+{"ts":"2026-12-20T13:28:04.501Z","pid":3329346,"event":"rerun.started","condition":{"tz":"UTC","seed":1,"delayMs":0,"shuffleSeed":1003},"index":3}
+{"ts":"2026-12-20T13:28:04.930Z","pid":3329346,"event":"rerun.finished","condition":{"tz":"UTC","seed":1,"delayMs":0,"shuffleSeed":1003},"index":3,"failed":false,"durationMs":426}
+{"ts":"2026-12-20T13:28:04.931Z","pid":3329346,"event":"rerun.started","condition":{"tz":"America/Los_Angeles","seed":1,"delayMs":0,"shuffleSeed":1000},"index":0}
+{"ts":"2026-12-20T13:28:05.362Z","pid":3329346,"event":"rerun.finished","condition":{"tz":"America/Los_Angeles","seed":1,"delayMs":0,"shuffleSeed":1000},"index":0,"failed":false,"durationMs":429}
+{"ts":"2026-12-20T13:28:05.362Z","pid":3329346,"event":"rerun.started","condition":{"tz":"America/Los_Angeles","seed":1,"delayMs":0,"shuffleSeed":1001},"index":1}
+{"ts":"2026-12-20T13:28:05.798Z","pid":3329346,"event":"rerun.finished","condition":{"tz":"America/Los_Angeles","seed":1,"delayMs":0,"shuffleSeed":1001},"index":1,"failed":false,"durationMs":432}
+{"ts":"2026-12-20T13:28:05.798Z","pid":3329346,"event":"rerun.started","condition":{"tz":"America/Los_Angeles","seed":1,"delayMs":0,"shuffleSeed":1002},"index":2}
+{"ts":"2026-12-20T13:28:06.226Z","pid":3329346,"event":"rerun.finished","condition":{"tz":"America/Los_Angeles","seed":1,"delayMs":0,"shuffleSeed":1002},"index":2,"failed":false,"durationMs":425}
+{"ts":"2026-12-20T13:28:06.226Z","pid":3329346,"event":"rerun.started","condition":{"tz":"America/Los_Angeles","seed":1,"delayMs":0,"shuffleSeed":1003},"index":3}
+{"ts":"2026-12-20T13:28:06.650Z","pid":3329346,"event":"rerun.finished","condition":{"tz":"America/Los_Angeles","seed":1,"delayMs":0,"shuffleSeed":1003},"index":3,"failed":false,"durationMs":421}
+{"ts":"2026-12-20T13:28:06.651Z","pid":3329346,"event":"rerun.cached","condition":{"tz":"Asia/Tokyo","delayMs":5},"index":0,"failed":true}
+{"ts":"2026-12-20T13:28:06.651Z","pid":3329346,"event":"rerun.cached","condition":{"tz":"Asia/Tokyo","delayMs":5},"index":1,"failed":true}
+{"ts":"2026-12-20T13:28:06.651Z","pid":3329346,"event":"rerun.cached","condition":{"tz":"Asia/Tokyo","delayMs":5},"index":2,"failed":true}
+{"ts":"2026-12-20T13:28:06.651Z","pid":3329346,"event":"rerun.cached","condition":{"tz":"Asia/Tokyo","delayMs":5},"index":3,"failed":true}
+{"ts":"2026-12-20T13:28:06.651Z","pid":3329346,"event":"rerun.cached","condition":{"tz":"Pacific/Auckland","delayMs":0},"index":0,"failed":true}
+{"ts":"2026-12-20T13:28:06.651Z","pid":3329346,"event":"rerun.cached","condition":{"tz":"Pacific/Auckland","delayMs":0},"index":1,"failed":true}
+{"ts":"2026-12-20T13:28:06.651Z","pid":3329346,"event":"rerun.cached","condition":{"tz":"Pacific/Auckland","delayMs":0},"index":2,"failed":true}
+{"ts":"2026-12-20T13:28:06.651Z","pid":3329346,"event":"rerun.cached","condition":{"tz":"Pacific/Auckland","delayMs":0},"index":3,"failed":true}
+{"ts":"2026-12-20T13:28:06.651Z","pid":3329346,"event":"rerun.cached","condition":{"tz":"UTC","delayMs":0},"index":0,"failed":false}
+{"ts":"2026-12-20T13:28:06.651Z","pid":3329346,"event":"rerun.cached","condition":{"tz":"UTC","delayMs":0},"index":1,"failed":false}
+{"ts":"2026-12-20T13:28:06.652Z","pid":3329346,"event":"rerun.cached","condition":{"tz":"UTC","delayMs":0},"index":2,"failed":false}
+{"ts":"2026-12-20T13:28:06.652Z","pid":3329346,"event":"rerun.cached","condition":{"tz":"UTC","delayMs":0},"index":3,"failed":false}
+{"ts":"2026-12-20T13:28:06.652Z","pid":3329346,"event":"rerun.cached","condition":{"tz":"America/Los_Angeles","delayMs":0},"index":0,"failed":false}
+{"ts":"2026-12-20T13:28:06.652Z","pid":3329346,"event":"rerun.cached","condition":{"tz":"America/Los_Angeles","delayMs":0},"index":1,"failed":false}
+{"ts":"2026-12-20T13:28:06.652Z","pid":3329346,"event":"rerun.cached","condition":{"tz":"America/Los_Angeles","delayMs":0},"index":2,"failed":false}
+{"ts":"2026-12-20T13:28:06.652Z","pid":3329346,"event":"rerun.cached","condition":{"tz":"America/Los_Angeles","delayMs":0},"index":3,"failed":false}
+{"ts":"2026-12-20T13:28:06.654Z","pid":3329346,"event":"verdict","test":"intentionally flaky invoice date matches the UTC order date","verdict":"needs human","reason":"no side conceded"}
+{"ts":"2026-12-20T13:28:06.654Z","pid":3329346,"event":"trial.finished","cases":1}
