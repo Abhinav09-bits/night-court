@@ -53,8 +53,12 @@ export class RunLog {
     mkdirSync(dirname(path), { recursive: true });
   }
 
+  private lastMs = 0;
+
   append(event: LogEvent): void {
-    const line = redact(JSON.stringify({ ts: new Date().toISOString(), pid: process.pid, ...event }));
+    // Never stamp an entry earlier than the one before it in this file.
+    this.lastMs = Math.max(this.lastMs, Date.now());
+    const line = redact(JSON.stringify({ ...event, ts: new Date(this.lastMs).toISOString(), pid: process.pid }));
     appendFileSync(this.path, `${line}\n`);
   }
 }

@@ -55,6 +55,10 @@ describe("trial", () => {
       const ev = lines(join(root, "runs", "run-x", "trial", "log.jsonl")).map((e) => e.event);
       for (const e of ["trial.started", "agent.turn.started", "handoff", "model.call.finished", "verdict", "trial.finished"]) expect(ev).toContain(e);
       expect(JSON.stringify(model.requests)).not.toContain("SECRET");
+      const all = lines(join(root, "runs", "run-x", "trial", "log.jsonl")) as { event: string; ts: string }[];
+      expect(all[0]?.event).toBe("trial.started");
+      expect(ev.indexOf("trial.started")).toBeLessThan(ev.indexOf("agent.turn.started"));
+      for (let i = 1; i < all.length; i++) expect(Date.parse(all[i]!.ts)).toBeGreaterThanOrEqual(Date.parse(all[i - 1]!.ts));
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
