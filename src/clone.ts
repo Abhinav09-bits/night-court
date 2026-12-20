@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { scrubbedEnv } from "./detective.ts";
@@ -27,6 +27,8 @@ export interface CloneOptions {
   readonly branchPrefix?: string;
   /** Keep an existing clone (and its branch) for a later attempt instead of cloning again. */
   readonly reuse?: boolean;
+  /** Installed dependencies to link in (the clone has no network and no npm install). Ignored by git. */
+  readonly nodeModulesFrom?: string;
 }
 
 export interface CloneInfo {
@@ -66,5 +68,9 @@ export function prepareClone(o: CloneOptions): CloneInfo {
   // belt and braces: commits made here need an identity that is not the user's
   git(dir, ["config", "user.name", "Night Court Surgeon"]);
   git(dir, ["config", "user.email", "surgeon@night-court.invalid"]);
+  if (o.nodeModulesFrom) {
+    symlinkSync(o.nodeModulesFrom, join(dir, "node_modules"), "dir");
+    appendFileSync(join(dir, ".git", "info", "exclude"), "\nnode_modules\n");
+  }
   return { dir, branch, baseSha, reused: false };
 }
