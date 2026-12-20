@@ -13,3 +13,6 @@ runs/*/checkpoint.json
 runs/*/trial/*
 !runs/*/trial/log.jsonl
 .DS_Store
+# Fix loop: per-case state stays local; only fix/log.jsonl is committable.
+runs/*/fix/*
+!runs/*/fix/log.jsonl

@@ -4,6 +4,7 @@ import { writeSummary } from "./summary.ts";
 import { createGeminiProvider, readGeminiKey, resolveModelName } from "./model.ts";
 import { runTrial } from "./trial.ts";
 import { rejudgeTrial } from "./rejudge.ts";
+import { runFix } from "./fix.ts";
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -54,7 +55,17 @@ if (cmd === "court") {
   }
   const results = await rejudgeTrial({ ...opts, runId: run, ...(arg("test") ? { test: arg("test") as string } : {}) });
   for (const r of results) console.log(`${r.testName}: ${r.verdict.verdict} - ${r.verdict.reason}`);
+} else if (cmd === "fix") {
+  const run = arg("run");
+  if (!run) {
+    console.error("usage: npm run fix -- --run <run-id> [--test <substring>]");
+    process.exit(2);
+  }
+  const results = await runFix({ ...opts, runId: run, ...(arg("test") ? { test: arg("test") as string } : {}) }, async () => {
+    throw new Error("the fix loop is not built yet");
+  });
+  for (const r of results) console.log(`${r.testName}: ${r.status}${r.reason ? ` - ${r.reason}` : ""}`);
 } else {
-  console.error("usage: court --hours N | resume [--run-id ID] | summary --run ID | trial --run ID | rejudge --run ID");
+  console.error("usage: court --hours N | resume [--run-id ID] | summary --run ID | trial --run ID | rejudge --run ID | fix --run ID");
   process.exit(2);
 }

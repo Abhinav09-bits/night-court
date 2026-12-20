@@ -13,6 +13,7 @@
     "summary": "node src/cli.ts summary",
     "trial": "node src/cli.ts trial",
     "rejudge": "node src/cli.ts rejudge",
+    "fix": "node src/cli.ts fix",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --config vitest.config.ts",
     "test:flaky": "vitest run --config demo-app/vitest.flaky.config.ts"
