@@ -1,6 +1,8 @@
 import { join } from "node:path";
 import { resumeCourt, startCourt } from "./court.ts";
 import { writeSummary } from "./summary.ts";
+import { createGeminiProvider, readGeminiKey, resolveModelName } from "./model.ts";
+import { runTrial } from "./trial.ts";
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -32,7 +34,18 @@ if (cmd === "court") {
   }
   const s = writeSummary(opts.runsRoot, run);
   console.log(`summary.json written for ${s.runId}: ${s.uniqueBatchesCompleted} batches, ${s.totalRuns} runs, ${s.duplicateBatches.length} duplicates`);
+} else if (cmd === "trial") {
+  const run = arg("run");
+  if (!run) {
+    console.error("usage: npm run trial -- --run <run-id> [--test <substring>] [--model <name>] [--max-calls N]");
+    process.exit(2);
+  }
+  const model = resolveModelName(arg("model"));
+  const provider = createGeminiProvider({ model, apiKey: readGeminiKey() });
+  const maxCalls = arg("max-calls") ? Number(arg("max-calls")) : undefined;
+  const results = await runTrial({ ...opts, runId: run, provider, ...(arg("test") ? { test: arg("test") as string } : {}), ...(maxCalls ? { maxCalls } : {}) });
+  for (const r of results) console.log(`${r.testName}: ${r.verdict.verdict} - ${r.verdict.reason}`);
 } else {
-  console.error("usage: court --hours N | resume [--run-id ID] | summary --run ID");
+  console.error("usage: court --hours N | resume [--run-id ID] | summary --run ID | trial --run ID");
   process.exit(2);
 }
