@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { resumeCourt, startCourt } from "./court.ts";
+import { writeSummary } from "./summary.ts";
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -23,7 +24,15 @@ if (cmd === "court") {
   const meta = await resumeCourt(opts, arg("run-id"));
   if (!meta) console.log("no unfinished run to resume");
   else console.log(`run ${meta.runId} ${meta.status} after ${meta.round} round(s)`);
+} else if (cmd === "summary") {
+  const run = arg("run");
+  if (!run) {
+    console.error("usage: npm run summary -- --run <run-id>");
+    process.exit(2);
+  }
+  const s = writeSummary(opts.runsRoot, run);
+  console.log(`summary.json written for ${s.runId}: ${s.uniqueBatchesCompleted} batches, ${s.totalRuns} runs, ${s.duplicateBatches.length} duplicates`);
 } else {
-  console.error("usage: court --hours N | resume [--run-id ID]");
+  console.error("usage: court --hours N | resume [--run-id ID] | summary --run ID");
   process.exit(2);
 }
