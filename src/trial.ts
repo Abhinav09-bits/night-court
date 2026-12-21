@@ -48,17 +48,17 @@ export function persistentProvider(inner: ModelProvider, o: PersistOptions): Mod
         o.log.append({ event: "model.call.refused", agentId, reason: "per-case AI call cap reached", cap: o.maxCalls });
         throw new Error(`AI call cap reached (${o.maxCalls}) for this case`);
       }
-      const t0 = Date.now();
+      const t0 = performance.now();
       o.log.append({ event: "model.call.started", agentId, model: inner.id, callNumber: made + 1, cap: o.maxCalls });
       let res: ModelResponse;
       try {
         res = await inner.generate(request);
       } catch (e) {
-        o.log.append({ event: "model.call.failed", agentId, durationMs: Date.now() - t0, error: redact(e instanceof Error ? e.message : String(e)).slice(0, 500) });
+        o.log.append({ event: "model.call.failed", agentId, durationMs: Math.round(performance.now() - t0), error: redact(e instanceof Error ? e.message : String(e)).slice(0, 500) });
         throw e;
       }
       atomicWriteJson(file, { agentId, savedAt: new Date().toISOString(), content: res.content, ...(res.usage ? { usage: res.usage } : {}) });
-      o.log.append({ event: "model.call.finished", agentId, durationMs: Date.now() - t0, ...(res.usage ? { usage: res.usage as unknown as JsonObject } : {}) });
+      o.log.append({ event: "model.call.finished", agentId, durationMs: Math.round(performance.now() - t0), ...(res.usage ? { usage: res.usage as unknown as JsonObject } : {}) });
       return res;
     }
   };

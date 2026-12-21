@@ -115,9 +115,16 @@ function makeRunner(opts: CourtOptions, paths: RunPaths, log: RunLog, runId: str
   });
 }
 
-async function runRounds(opts: CourtOptions, meta: RunMeta, paths: RunPaths, log: RunLog, resume: boolean): Promise<RunMeta> {
+/**
+ * The --hours limit, counted on the monotonic clock: a jump of the wall clock neither ends the run early nor extends it.
+ */
+export function hoursLimit(remainingMs: number, now: () => number = () => performance.now()): () => boolean {
+  const stopAt = now() + remainingMs;
+  return () => now() >= stopAt;
+}
+
+async function runRounds(opts: CourtOptions, meta: RunMeta, paths: RunPaths, log: RunLog, resume: boolean, limitReached: () => boolean): Promise<RunMeta> {
   const runner = makeRunner(opts, paths, log, meta.runId, () => meta.round);
-  const deadline = Date.parse(meta.deadlineAt);
   let resumeFrom = resume ? readJson<CheckpointFile>(paths.checkpoint) : undefined;
   for (;;) {
     const workflow = roundWorkflow(meta.runId, meta.round, meta.files);
@@ -132,7 +139,7 @@ async function runRounds(opts: CourtOptions, meta: RunMeta, paths: RunPaths, log
       throw new Error(`round ${meta.round} ended ${out.status}`);
     }
     meta.round += 1;
-    const done = Date.now() >= deadline;
+    const done = limitReached();
     meta.status = done ? "done" : "running";
     atomicWriteJson(paths.meta, meta);
     if (done) break;
@@ -149,6 +156,7 @@ export async function startCourt(opts: CourtOptions, args: { hours: number; file
   const runId = args.runId ?? newRunId();
   const paths = runPaths(opts.runsRoot, runId);
   const log = new RunLog(paths.log);
+  const limitReached = hoursLimit(args.hours * 3_600_000);
   const now = Date.now();
   const meta: RunMeta = {
     runId,
@@ -161,7 +169,7 @@ export async function startCourt(opts: CourtOptions, args: { hours: number; file
   };
   atomicWriteJson(paths.meta, meta);
   log.append({ event: "run.started", hours: args.hours, deadlineAt: meta.deadlineAt, files: meta.files });
-  return runRounds(opts, meta, paths, log, false);
+  return runRounds(opts, meta, paths, log, false, limitReached);
 }
 
 /** Newest unfinished run under runsRoot, or undefined. */
@@ -184,5 +192,8 @@ export async function resumeCourt(opts: CourtOptions, runId?: string): Promise<R
   if (meta.status === "done") return meta;
   const log = new RunLog(paths.log);
   log.append({ event: "run.resumed", round: meta.round, deadlineAt: meta.deadlineAt });
-  return runRounds(opts, meta, paths, log, true);
+  // A new process has no monotonic reading from the old one, so the time left is read from the saved deadline once,
+  // never more than the run's full length. From here on only the monotonic clock counts.
+  const left = Math.min(meta.hours * 3_600_000, Math.max(0, Date.parse(meta.deadlineAt) - Date.now()));
+  return runRounds(opts, meta, paths, log, true, hoursLimit(left));
 }
