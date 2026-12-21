@@ -1,9 +1,8 @@
-import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import type { ModelProvider } from "@future-agi/omega-core";
 import { summaryForAI } from "./case.ts";
 import { runClerk } from "./clerk.ts";
-import { cloneEnv, prepareClone, type CloneInfo } from "./clone.ts";
+import { commitAll, prepareClone, type CloneInfo } from "./clone.ts";
 import type { CaseContext, CaseRunner } from "./fix.ts";
 import { logHandoff } from "./fix-state.ts";
 import type { SonarIssue } from "./fix-types.ts";
@@ -38,12 +37,6 @@ interface PrStep {
 interface GateStep {
   readonly status: GateStatus;
   readonly issues: SonarIssue[];
-}
-
-function commitAll(dir: string, message: string): void {
-  const g = (...a: string[]): string => execFileSync("git", a, { cwd: dir, env: cloneEnv(), encoding: "utf8" });
-  g("add", "-A");
-  if (g("status", "--porcelain").trim()) g("commit", "-q", "-m", message);
 }
 
 function buildPrompt(ctx: CaseContext, open: SonarIssue[], extra: string | undefined): string {

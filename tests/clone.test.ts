@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { cloneEnv, prepareClone } from "../src/clone.ts";
+import { cloneEnv, commitAll, prepareClone } from "../src/clone.ts";
 
 const g = (cwd: string, ...a: string[]): string => execFileSync("git", a, { cwd, encoding: "utf8" }).trim();
 
@@ -48,6 +48,25 @@ describe("prepareClone", () => {
       expect(existsSync(join(c.dir, "mark.txt"))).toBe(true);
       prepareClone({ source, cloneRoot: join(root, "clones"), runId: "run-x", slug: "invoice-date" });
       expect(existsSync(join(c.dir, "mark.txt"))).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("commits and pushes from a clone that never downloaded ANSWERS.md", () => {
+    const root = mkdtempSync(join(tmpdir(), "nc-clone-"));
+    try {
+      const source = origin(root);
+      const c = prepareClone({ source, cloneRoot: join(root, "clones"), runId: "run-x", slug: "s" });
+      writeFileSync(join(c.dir, "a.txt"), "fixed");
+      commitAll(c.dir, "fix");
+      const head = g(c.dir, "rev-parse", "HEAD");
+      commitAll(c.dir, "fix"); // a second call after a crash adds nothing
+      expect(g(c.dir, "rev-parse", "HEAD")).toBe(head);
+      const bare = join(root, "origin.git");
+      g(c.dir, "push", "-q", bare, `refs/heads/${c.branch}:refs/heads/${c.branch}`);
+      expect(g(bare, "show", `${c.branch}:a.txt`)).toBe("fixed");
+      expect(g(bare, "show", `${c.branch}:demo-app/ANSWERS.md`)).toBe("SECRET ANSWERS"); // unchanged, not deleted
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

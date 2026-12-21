@@ -74,3 +74,15 @@ export function prepareClone(o: CloneOptions): CloneInfo {
   }
   return { dir, branch, baseSha, reused: false };
 }
+
+/**
+ * Commit everything in the clone. A plain `git commit` refuses here: the hidden file's blob was never downloaded
+ * and the clone has no remote to fetch it from. `write-tree --missing-ok` keeps its tree entry without the content.
+ */
+export function commitAll(dir: string, message: string): void {
+  git(dir, ["add", "-A"]);
+  const tree = git(dir, ["write-tree", "--missing-ok"]);
+  if (tree === git(dir, ["rev-parse", "HEAD^{tree}"])) return; // nothing new, or already committed before a crash
+  const commit = git(dir, ["commit-tree", tree, "-p", "HEAD", "-m", message]);
+  git(dir, ["update-ref", "HEAD", commit]);
+}
