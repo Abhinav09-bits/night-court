@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { AgentWorkflowRunner, OmegaRuntime, ToolRegistry, type AgentWorkflow } from "@future-agi/omega-core";
 import { cloneEnv } from "./clone.ts";
@@ -74,6 +75,30 @@ export function findCostUsd(v: unknown, depth = 0): number | undefined {
   return undefined;
 }
 
+/**
+ * Tirion's result file has no cost, only a session id. The cost is in that session's metadata
+ * (an estimate; on a subscription plan nothing extra is billed).
+ */
+export function sessionCostUsd(result: unknown, tirionHome: string = join(homedir(), ".tirion")): number | undefined {
+  const id = (result as { session_id?: unknown } | null)?.session_id;
+  if (typeof id !== "string" || !/^[A-Za-z0-9_-]+$/.test(id)) return undefined;
+  try {
+    const root = join(tirionHome, "workspaces");
+    for (const ws of readdirSync(root)) {
+      try {
+        const meta = JSON.parse(readFileSync(join(root, ws, "state", "sessions", id, "metadata.json"), "utf8")) as { cost?: { estimated_usd_micros?: unknown } };
+        const micros = meta.cost?.estimated_usd_micros;
+        if (typeof micros === "number") return micros / 1_000_000;
+      } catch {
+        /* the session is in another workspace */
+      }
+    }
+  } catch {
+    /* no Tirion storage here */
+  }
+  return undefined;
+}
+
 export function isConnectionLost(o: TirionOutcome): boolean {
   return o.exitCode === EXIT_CONNECTION_LOST || /ECONNRESET|ETIMEDOUT|ENOTFOUND|connection (lost|reset|closed)/i.test(o.stderr ?? "");
 }
@@ -144,7 +169,8 @@ export async function runSurgeon(o: SurgeonOptions): Promise<{ run: SurgeonRun; 
       const durationMs = Math.round(performance.now() - t0);
       let cost: number | undefined;
       try {
-        cost = findCostUsd(JSON.parse(readFileSync(resultFile, "utf8")));
+        const result: unknown = JSON.parse(readFileSync(resultFile, "utf8"));
+        cost = findCostUsd(result) ?? sessionCostUsd(result);
       } catch {
         /* no result file: the run died before writing it */
       }

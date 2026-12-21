@@ -30,6 +30,8 @@ export interface ClerkOptions {
   readonly judgeReason: string;
   readonly sonarIssues: readonly SonarIssue[];
   readonly maxCalls?: number;
+  /** Test seam for the wait between retries. */
+  readonly sleep?: (ms: number) => Promise<void>;
 }
 
 /** Short instructions for the Surgeon's next attempt. A finished Clerk turn is saved and never asked again. */
@@ -55,19 +57,30 @@ export async function runClerk(o: ClerkOptions): Promise<{ instructions: string;
     nodes: [{ id: CLERK_ID, kind: "agent", config: { agentId: CLERK_ID, input } }],
     edges: []
   };
-  let text: string | undefined;
-  const out = await new AgentWorkflowRunner({
-    runtime: new OmegaRuntime({ providers: new ProviderRegistry().register(provider) }),
-    agents: [spec],
-    journal: false,
-    onEvent: (e) => {
-      if (e.kind === "workflow.step.finished" && e.output !== undefined) {
-        const c = typeof e.output === "string" ? e.output : (e.output as { content?: unknown }).content;
-        text = typeof c === "string" ? c : JSON.stringify(e.output);
+  const ask = async (): Promise<string | undefined> => {
+    let text: string | undefined;
+    const out = await new AgentWorkflowRunner({
+      runtime: new OmegaRuntime({ providers: new ProviderRegistry().register(provider) }),
+      agents: [spec],
+      journal: false,
+      onEvent: (e) => {
+        if (e.kind === "workflow.step.finished" && e.output !== undefined) {
+          const c = typeof e.output === "string" ? e.output : (e.output as { content?: unknown }).content;
+          text = typeof c === "string" ? c : JSON.stringify(e.output);
+        }
       }
-    }
-  }).run(wf, { input: {} });
-  if (out.status !== "succeeded" || !text?.trim()) throw new Error(`clerk workflow ended ${out.status}`);
+    }).run(wf, { input: {} });
+    return out.status === "succeeded" && text?.trim() ? text : undefined;
+  };
+  // A stalled or lost model stream is retried with growing waits. A failed call is not saved, so it does not use up the cap.
+  const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  let text = left > 0 ? await ask() : undefined;
+  for (let retry = 1; !text && left > 0 && retry <= 3; retry++) {
+    o.log.append({ event: "clerk.retry", case: o.slug, attempt: o.attempt, retry, waitMs: retry * 30_000 });
+    await sleep(retry * 30_000);
+    text = await ask();
+  }
+  if (!text) throw new Error(left > 0 ? "clerk got no reply from the model after 4 tries; run npm run fix again" : "clerk: AI call cap reached for this case");
   const instructions = redact(text.trim()).slice(0, MAX_INSTRUCTIONS_CHARS);
   o.store.state.aiCalls = trialCallsMade(o.trialCaseDir) + trialCallsMade(join(o.caseDir, "clerk"));
   o.store.set(key, instructions);

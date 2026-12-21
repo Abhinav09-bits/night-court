@@ -38,6 +38,23 @@ describe("clerk", () => {
     }
   });
 
+  it("retries a stalled model call with growing waits", async () => {
+    const root = mkdtempSync(join(tmpdir(), "nc-clerk-"));
+    try {
+      let n = 0;
+      const model = fakeModel(() => {
+        if (++n < 3) throw new Error("Model stream stalled");
+        return "ok then";
+      });
+      const waits: number[] = [];
+      const res = await runClerk({ ...base(root), provider: model, store: new FixStore(join(root, "state.json"), init), attempt: 1, judgeReason: "r", sonarIssues: [], sleep: async (ms) => void waits.push(ms) });
+      expect(res.instructions).toBe("ok then");
+      expect(waits).toEqual([30_000, 60_000]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("counts the trial's AI calls against the cap", async () => {
     const root = mkdtempSync(join(tmpdir(), "nc-clerk-"));
     try {

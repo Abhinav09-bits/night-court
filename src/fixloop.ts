@@ -51,6 +51,7 @@ function buildPrompt(ctx: CaseContext, open: SonarIssue[], extra: string | undef
   return [
     `Fix the flaky test "${ctx.flakyCase.testName}" in this repository. Verdict: ${t.verdict.verdict} (${t.verdict.reason}).`,
     "Rules: never delete, skip or loosen a test or assertion; add no retries or sleeps; change only files related to this case; do not use the network.",
+    "Commands: any request for approval fails this attempt. Run only plain single commands, one test run at a time: no $(...) or backticks, no loops, no inline scripts, no `npm test`. Do not run the whole suite or repeat runs across timezones; the Judge does that after you. An earlier attempt may have left edits here: check them with git diff.",
     "## Case", JSON.stringify(summaryForAI(ctx.flakyCase), null, 1),
     "## Both arguments (trial turns)", JSON.stringify(t.turns, null, 1),
     "## Open SonarQube issues in related files", open.length ? JSON.stringify(open.slice(0, 25), null, 1) : "none",
@@ -144,7 +145,7 @@ export function fixLoop(deps: LoopDeps): CaseRunner {
       log.append({ event: "attempt.failed", case: slug, attempt, reason });
       if (attempt === MAX_ATTEMPTS) break;
       const clerk = await runClerk({
-        provider: deps.clerkModel, store, log, slug, caseDir: ctx.caseDir, trialCaseDir, attempt, judgeReason: reason ?? "", sonarIssues: issues
+        provider: deps.clerkModel, store, log, slug, caseDir: ctx.caseDir, trialCaseDir, attempt, judgeReason: reason ?? "", sonarIssues: issues, ...(deps.sleep ? { sleep: deps.sleep } : {})
       });
       extra = clerk.instructions;
     }

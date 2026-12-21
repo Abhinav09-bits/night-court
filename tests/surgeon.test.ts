@@ -1,10 +1,10 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FixStore } from "../src/fix-state.ts";
 import { RunLog } from "../src/store.ts";
-import { findCostUsd, runSurgeon, tirionArgs, type TirionRunner } from "../src/surgeon.ts";
+import { findCostUsd, runSurgeon, sessionCostUsd, tirionArgs, type TirionRunner } from "../src/surgeon.ts";
 
 const init = { runId: "r", slug: "s", testName: "t", verdict: "app", humanReview: false };
 
@@ -27,6 +27,20 @@ describe("surgeon", () => {
   it("finds cost in a result object", () => {
     expect(findCostUsd({ a: { total_cost_usd: 0.42 } })).toBe(0.42);
     expect(findCostUsd({ a: 1 })).toBeUndefined();
+  });
+
+  it("reads the cost from the session metadata when the result file has none", () => {
+    const home = mkdtempSync(join(tmpdir(), "nc-home-"));
+    try {
+      const dir = join(home, "workspaces", "w", "state", "sessions", "sess_1");
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, "metadata.json"), JSON.stringify({ cost: { estimated_usd_micros: 174108 } }));
+      expect(sessionCostUsd({ session_id: "sess_1" }, home)).toBe(0.174108);
+      expect(sessionCostUsd({ session_id: "sess_2" }, home)).toBeUndefined();
+      expect(sessionCostUsd({ session_id: "../x" }, home)).toBeUndefined();
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
   });
 
   it("waits and retries on exit 75 without counting an attempt, logs handoffs and cost", async () => {
