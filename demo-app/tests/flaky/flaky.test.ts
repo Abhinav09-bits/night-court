@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { invoiceDate, type Order } from "../../src/orders.ts";
 import { reserve, stockOf } from "../../src/inventory.ts";
 import { PaymentLedger } from "../../src/payments.ts";
@@ -19,10 +19,16 @@ describe("intentionally flaky", () => {
   });
 
   it("ledger records the payment after a short wait", async () => {
-    const ledger = new PaymentLedger();
-    ledger.submit("o-3");
-    await new Promise((r) => setTimeout(r, 30));
-    expect(ledger.entries).toEqual(["o-3"]);
+    vi.useFakeTimers();
+    try {
+      const ledger = new PaymentLedger();
+      ledger.submit("o-3");
+      const gatewayMs = 10 + Number(process.env["NC_DELAY_MS"] ?? 0);
+      await vi.advanceTimersByTimeAsync(gatewayMs);
+      expect(ledger.entries).toEqual(["o-3"]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("routes to the east warehouse", () => {
