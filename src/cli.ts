@@ -4,7 +4,11 @@ import { writeSummary } from "./summary.ts";
 import { createGeminiProvider, readGeminiKey, resolveModelName } from "./model.ts";
 import { runTrial } from "./trial.ts";
 import { rejudgeTrial } from "./rejudge.ts";
+import { execFileSync } from "node:child_process";
 import { runFix } from "./fix.ts";
+import { fixLoop } from "./fixloop.ts";
+import { githubClient } from "./github.ts";
+import { defaultProjectKey, sonarClient } from "./sonar.ts";
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -61,9 +65,15 @@ if (cmd === "court") {
     console.error("usage: npm run fix -- --run <run-id> [--test <substring>]");
     process.exit(2);
   }
-  const results = await runFix({ ...opts, runId: run, ...(arg("test") ? { test: arg("test") as string } : {}) }, async () => {
-    throw new Error("the fix loop is not built yet");
-  });
+  const source = execFileSync("git", ["remote", "get-url", "origin"], { cwd, encoding: "utf8" }).trim();
+  const results = await runFix({ ...opts, runId: run, ...(arg("test") ? { test: arg("test") as string } : {}) }, fixLoop({
+    source,
+    nodeModulesFrom: join(cwd, "node_modules"),
+    github: githubClient({ remoteUrl: source }),
+    sonar: sonarClient({ projectKey: arg("sonar-project") ?? defaultProjectKey(source) }),
+    clerkModel: createGeminiProvider({ model: resolveModelName(arg("model")), apiKey: readGeminiKey() }),
+    allowMerge: process.argv.includes("--allow-merge")
+  }));
   for (const r of results) console.log(`${r.testName}: ${r.status}${r.reason ? ` - ${r.reason}` : ""}`);
 } else {
   console.error("usage: court --hours N | resume [--run-id ID] | summary --run ID | trial --run ID | rejudge --run ID | fix --run ID");
