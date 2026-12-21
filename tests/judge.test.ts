@@ -31,6 +31,12 @@ describe("diff rules", () => {
     expect(bad([f("package.json", ['"x": 1'], [])])).toBe(false);
     expect(bad([])).toBe(false);
   });
+  it("does not count an import line as an assertion", () => {
+    const v = checkDiff([f(T, ['import { describe, it, expect } from "vitest";'], ['import { describe, expect, it } from "vitest";'])], c);
+    expect(v).toMatchObject({ ok: true, testsChanged: true });
+    expect(checkDiff([f(T, [], ["    expect.assertions(1);"])], c).ok).toBe(false);
+    expect(checkDiff([f(T, [], ["    assert(x);"])], c).ok).toBe(false);
+  });
   it("allows a same-strength assertion edit but flags it for human merge", () => {
     const v = checkDiff([f(T, ["    expect(a).toBe(2);"], ["    expect(a).toBe(1);"])], c);
     expect(v).toMatchObject({ ok: true, testsChanged: true });

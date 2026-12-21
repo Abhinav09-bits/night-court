@@ -39,7 +39,8 @@ export function readDiff(cloneDir: string, baseSha: string): DiffFile[] {
   return files;
 }
 
-const ASSERTION = /\b(expect|assert)\b|\.(toBe|toEqual|toThrow|toMatch|toContain)\w*\(/;
+/** A use of expect/assert or a matcher call. An import line that only names `expect` is not an assertion. */
+const ASSERTION = /\b(expect|assert)\s*[.(<]|\.(toBe|toEqual|toThrow|toMatch|toContain)\w*\(/;
 const TEST_DECL = /\b(it|test|describe)\s*(\.\w+)?\s*\(/;
 const SKIPS = /\.(skip|todo)\b|\b(xit|xtest|xdescribe)\s*\(|\bit\.fails\b/;
 const RETRIES_SLEEPS = /\bretry\b|\bretries\b|\bretryTimes\b|\bsleep\s*\(|\bsetTimeout\s*\(|\bwaitFor\s*\(|\bdelay\s*\(/i;
