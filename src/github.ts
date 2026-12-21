@@ -83,7 +83,12 @@ export function githubClient(o: GitHubOptions): GitHubClient {
     },
     async merge(pr) {
       const r = await api("PUT", `/pulls/${pr}/merge`, { merge_method: "squash" });
-      if (r.status !== 200) throw fail("merge", r);
+      if (r.status !== 200) {
+        // merged just before a crash, before that was saved: ask instead of failing forever
+        const now = await api("GET", `/pulls/${pr}`);
+        if (now.status === 200 && now.json["merged"] === true) return { merged: true, ...(typeof now.json["merge_commit_sha"] === "string" ? { sha: now.json["merge_commit_sha"] } : {}) };
+        throw fail("merge", r);
+      }
       return { merged: r.json["merged"] === true, ...(typeof r.json["sha"] === "string" ? { sha: r.json["sha"] } : {}) };
     }
   };

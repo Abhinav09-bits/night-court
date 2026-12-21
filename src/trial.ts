@@ -138,8 +138,11 @@ export async function runTrial(o: TrialOptions): Promise<TrialResult[]> {
   const cases = buildCases(o.runsRoot, o.runId, o.cwd).filter((c) => (o.only ? c.slug === o.only : c.testName.toLowerCase().includes(wanted)));
   if (cases.length === 0) throw new Error(`no flaky test matches "${wanted}"`);
   const results: TrialResult[] = [];
-  for (const c of cases) {
-    const dir = join(trialDir, slugOf(c.testName));
+  for (const built of cases) {
+    const dir = join(trialDir, slugOf(built.testName));
+    // A trial cut off part way keeps the case it started with: newer batches would change the prompts and repeat finished AI calls.
+    const started = existsSync(join(dir, "calls")) && !existsSync(join(dir, "result.json"));
+    const c = (started ? readJson<FlakyCase>(join(trialDir, "cases", `${built.slug}.json`)) : undefined) ?? built;
     writeCase(o.runsRoot, c);
     log.append({ event: "case.built", test: c.testName, runs: c.totals.runs, failures: c.totals.failures, batches: Object.keys(c.batchIndex).length });
     const provider = persistentProvider(o.provider, { dir, log, maxCalls: o.maxCalls ?? DEFAULT_MAX_AI_CALLS });

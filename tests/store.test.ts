@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -35,6 +35,11 @@ describe("store", () => {
     new RunLog(log.path).append({ event: "three" });
     const again = readFileSync(log.path, "utf8").trim().split("\n").map((l) => JSON.parse(l));
     expect(again[2].seq).toBe(3);
+    // a kill in the middle of a write leaves half a line
+    writeFileSync(log.path, `${readFileSync(log.path, "utf8")}{"event":"to`);
+    new RunLog(log.path).append({ event: "four" });
+    const last = readFileSync(log.path, "utf8").trim().split("\n").at(-1) as string;
+    expect(JSON.parse(last)).toMatchObject({ event: "four", seq: 4 });
   });
 
   it("redacts secrets", () => {

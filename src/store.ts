@@ -60,12 +60,19 @@ export class RunLog {
     if (this.seq === undefined) {
       let last = 0;
       try {
-        const lines = readFileSync(this.path, "utf8").split("\n").filter((l) => l.trim() !== "");
+        const text = readFileSync(this.path, "utf8");
+        // a kill in the middle of a write leaves a torn last line: close it so the next event starts on its own line
+        if (text !== "" && !text.endsWith("\n")) appendFileSync(this.path, "\n");
+        const lines = text.split("\n").filter((l) => l.trim() !== "");
         last = lines.length;
-        const tail = lines[lines.length - 1];
-        if (tail) {
-          const s = (JSON.parse(tail) as { seq?: unknown }).seq;
-          if (typeof s === "number") last = s;
+        for (let i = lines.length - 1; i >= 0; i--) {
+          try {
+            const s = (JSON.parse(lines[i] as string) as { seq?: unknown }).seq;
+            if (typeof s === "number") last = s;
+            break;
+          } catch {
+            /* torn line: look at the one before */
+          }
         }
       } catch {
         // missing or unreadable file: start at 0
