@@ -5,7 +5,7 @@ import { buildCases } from "./case.ts";
 import { discoverTestFiles, hoursLimit, newRunId, runRound, type CourtOptions, type RunMeta } from "./court.ts";
 import { runFix, savedTrial, type CaseRunner } from "./fix.ts";
 import { fixPaths, type CaseFix } from "./fix-state.ts";
-import { atomicWriteJson, readJson, RunLog, runPaths, type RunPaths } from "./store.ts";
+import { atomicWriteJson, readJson, redact, RunLog, runPaths, type RunPaths } from "./store.ts";
 import { runTrial, type TrialOptions } from "./trial.ts";
 
 export interface NightOptions extends CourtOptions {
@@ -17,6 +17,44 @@ export interface NightOptions extends CourtOptions {
   readonly detective?: (meta: RunMeta, paths: RunPaths, log: RunLog, resume: boolean) => Promise<void>;
   readonly rerun?: TrialOptions["rerun"];
   readonly maxLoops?: number;
+  readonly sleep?: (ms: number) => Promise<void>;
+  /** Monotonic milliseconds, for the backoff. */
+  readonly now?: () => number;
+}
+
+export const BACKOFF_FIRST_MS = 30_000;
+export const BACKOFF_MAX_MS = 10 * 60_000;
+
+/**
+ * Runs one piece of work. A failure is logged and that piece waits (30 s, doubling, 10 min at most) while the
+ * others carry on. A spent AI call cap never comes back, so that piece is dropped.
+ */
+export function backoff(log: RunLog, now: () => number) {
+  const failed = new Map<string, { count: number; retryAt: number }>();
+  return {
+    async run(task: string, work: () => Promise<unknown>): Promise<boolean> {
+      const f = failed.get(task);
+      if (f && now() < f.retryAt) return false;
+      try {
+        await work();
+        failed.delete(task);
+      } catch (e) {
+        const error = redact(e instanceof Error ? e.message : String(e)).slice(0, 500);
+        const count = (f?.count ?? 0) + 1;
+        if (/AI call cap reached/i.test(error)) {
+          failed.set(task, { count, retryAt: Number.POSITIVE_INFINITY });
+          log.append({ event: "night.task_gave_up", task, error });
+        } else {
+          const waitMs = Math.min(BACKOFF_FIRST_MS * 2 ** (count - 1), BACKOFF_MAX_MS);
+          failed.set(task, { count, retryAt: now() + waitMs });
+          log.append({ event: "night.task_failed", task, failures: count, waitMs, error });
+        }
+      }
+      return true;
+    },
+    /** How long until the named task may run again; 0 if it is not waiting. */
+    waitFor: (task: string): number => Math.max(0, (failed.get(task)?.retryAt ?? 0) - now())
+  };
 }
 
 async function nightLoop(o: NightOptions, meta: RunMeta, paths: RunPaths, log: RunLog, resume: boolean, limitReached: () => boolean): Promise<RunMeta> {
@@ -24,16 +62,26 @@ async function nightLoop(o: NightOptions, meta: RunMeta, paths: RunPaths, log: R
   const trialDir = join(paths.dir, "trial");
   const casesDir = join(trialDir, "cases");
   let first = resume;
+  const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const tasks = backoff(log, o.now ?? (() => performance.now()));
   for (let loop = 0; !limitReached() && loop < (o.maxLoops ?? Number.POSITIVE_INFINITY); loop++) {
-    await detective(meta, paths, log, first);
-    first = false;
-    atomicWriteJson(paths.meta, meta);
+    let worked = await tasks.run("detective", async () => {
+      const resumeRound = first;
+      first = false;
+      await detective(meta, paths, log, resumeRound);
+      atomicWriteJson(paths.meta, meta);
+    });
 
-    for (const c of buildCases(o.runsRoot, meta.runId, o.cwd)) {
-      if (limitReached()) break;
-      if (savedTrial(trialDir, c.slug)) continue;
-      await runTrial({ cwd: o.cwd, runsRoot: o.runsRoot, runId: meta.runId, only: c.slug, log, provider: o.provider(), ...(o.rerun ? { rerun: o.rerun } : {}) });
-    }
+    await tasks.run("cases", async () => {
+      for (const c of buildCases(o.runsRoot, meta.runId, o.cwd)) {
+        if (limitReached()) break;
+        if (savedTrial(trialDir, c.slug)) continue;
+        const ran = await tasks.run(`trial:${c.slug}`, () =>
+          runTrial({ cwd: o.cwd, runsRoot: o.runsRoot, runId: meta.runId, only: c.slug, log, provider: o.provider(), ...(o.rerun ? { rerun: o.rerun } : {}) })
+        );
+        worked ||= ran;
+      }
+    });
 
     const slugs = existsSync(casesDir) ? readdirSync(casesDir).filter((n) => n.endsWith(".json")).map((n) => n.slice(0, -5)).sort() : [];
     for (const slug of slugs) {
@@ -42,8 +90,12 @@ async function nightLoop(o: NightOptions, meta: RunMeta, paths: RunPaths, log: R
       if (!trial || trial.verdict.verdict === "needs human") continue;
       const state = readJson<CaseFix>(fixPaths(o.runsRoot, meta.runId).state(slug));
       if (state && state.status !== "running") continue;
-      await runFix({ cwd: o.cwd, runsRoot: o.runsRoot, runId: meta.runId, only: slug, log }, o.fixer());
+      const ran = await tasks.run(`fix:${slug}`, () => runFix({ cwd: o.cwd, runsRoot: o.runsRoot, runId: meta.runId, only: slug, log }, o.fixer()));
+      worked ||= ran;
     }
+
+    // Everything is waiting out a failure: sleep a little instead of spinning.
+    if (!worked && !limitReached()) await sleep(Math.min(Math.max(tasks.waitFor("detective"), 1000), BACKOFF_FIRST_MS));
   }
   meta.status = "done";
   atomicWriteJson(paths.meta, meta);

@@ -103,6 +103,9 @@ export function isConnectionLost(o: TirionOutcome): boolean {
   return o.exitCode === EXIT_CONNECTION_LOST || /ECONNRESET|ETIMEDOUT|ENOTFOUND|connection (lost|reset|closed)/i.test(o.stderr ?? "");
 }
 
+/** Tirion could not run at all. Nothing is saved and no attempt is used up: try the same case later. */
+export class TirionUnavailableError extends Error {}
+
 export interface SurgeonRun {
   readonly attempt: number;
   readonly exitCode: number;
@@ -157,6 +160,7 @@ export async function runSurgeon(o: SurgeonOptions): Promise<{ run: SurgeonRun; 
   writeFileSync(promptFile, o.prompt); // outside the clone
   const req: TirionRequest = { cloneDir: o.cloneDir, promptFile, resultFile, timeoutSec: o.timeoutSec ?? TIRION_TIMEOUT_SEC };
   let produced: SurgeonRun | undefined;
+  let unavailable: TirionUnavailableError | undefined;
   const tools = new ToolRegistry().register({
     name: "run_tirion",
     description: "Start Tirion headless on one case in its own clone.",
@@ -167,6 +171,11 @@ export async function runSurgeon(o: SurgeonOptions): Promise<{ run: SurgeonRun; 
       const t0 = performance.now();
       const { outcome, retries } = await runWithRetries(o, req);
       const durationMs = Math.round(performance.now() - t0);
+      const neverStarted = outcome.spawnError !== undefined && outcome.spawnError !== "outer timeout";
+      if (neverStarted || (outcome.exitCode !== 0 && isConnectionLost(outcome))) {
+        unavailable = new TirionUnavailableError(outcome.spawnError ?? `Tirion lost its connection (exit ${outcome.exitCode}) ${retries + 1} times`);
+        throw unavailable;
+      }
       let cost: number | undefined;
       try {
         const result: unknown = JSON.parse(readFileSync(resultFile, "utf8"));
@@ -190,6 +199,7 @@ export async function runSurgeon(o: SurgeonOptions): Promise<{ run: SurgeonRun; 
     edges: []
   };
   const out = await new AgentWorkflowRunner({ runtime: new OmegaRuntime({ tools }), journal: false }).run(wf, { input: {} });
+  if (unavailable) throw unavailable;
   if (out.status !== "succeeded" || !produced) throw new Error(`surgeon workflow ended ${out.status}`);
   o.store.set(key, produced);
   return { run: produced, cached: false };

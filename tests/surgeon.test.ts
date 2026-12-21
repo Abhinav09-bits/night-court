@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FixStore } from "../src/fix-state.ts";
 import { RunLog } from "../src/store.ts";
-import { findCostUsd, runSurgeon, sessionCostUsd, tirionArgs, type TirionRunner } from "../src/surgeon.ts";
+import { findCostUsd, runSurgeon, TirionUnavailableError, sessionCostUsd, tirionArgs, type TirionRunner } from "../src/surgeon.ts";
 
 const init = { runId: "r", slug: "s", testName: "t", verdict: "app", humanReview: false };
 
@@ -40,6 +40,20 @@ describe("surgeon", () => {
       expect(sessionCostUsd({ session_id: "../x" }, home)).toBeUndefined();
     } finally {
       rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it("saves nothing when Tirion stays unreachable or cannot start", async () => {
+    const { root, store, log } = setup();
+    try {
+      for (const outcome of [{ exitCode: 75 }, { exitCode: 1, spawnError: "spawn tirion ENOENT" }]) {
+        await expect(
+          runSurgeon({ store, log, slug: "s", caseDir: root, cloneDir: root, attempt: 1, prompt: "p", runner: async () => outcome, maxConnectionRetries: 1, sleep: async () => {} })
+        ).rejects.toThrow(TirionUnavailableError);
+      }
+      expect(store.has("a1.surgeon")).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
     }
   });
 

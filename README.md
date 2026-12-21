@@ -27,3 +27,12 @@ npm run test:flaky             # the intentionally flaky demo tests
 `tests/crash-recovery.test.ts` SIGKILLs a run mid-way, resumes it, and checks no completed batch ran twice.
 
 License: MIT.
+
+## The night run
+
+```
+npm run night -- --hours 6
+npm run night:resume        # after a kill: same run, same deadline
+```
+
+One run folder and one `log.jsonl`. It repeats a Detective round, a trial for each new flaky test and the fix loop for each verdict that allows a fix, until the deadline. It merges pull requests that pass every check; hung juries and test edits wait for you. A failed service call is logged, waits with backoff, and the other work carries on. Keep the machine awake: the deadline is counted on a clock that can stop during sleep.

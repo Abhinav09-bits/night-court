@@ -31,7 +31,9 @@ function realFixLoop(allowMerge: boolean) {
     github: githubClient({ remoteUrl: source }),
     sonar: sonarClient({ projectKey: arg("sonar-project") ?? defaultProjectKey(source) }),
     clerkModel: gemini(),
-    allowMerge
+    allowMerge,
+    // a night run has other work: after two waits it puts the case aside and comes back to it
+    ...(cmd?.startsWith("night") ? { maxConnectionRetries: 2 } : {})
   });
 }
 

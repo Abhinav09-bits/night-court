@@ -26,6 +26,8 @@ export interface LoopDeps {
   readonly judgeRuns?: number;
   readonly sleep?: (ms: number) => Promise<void>;
   readonly sonarWaitMs?: number;
+  /** Waits for a lost connection before the case is put aside. */
+  readonly maxConnectionRetries?: number;
   /** Merges stay off until the user allows the first real one. */
   readonly allowMerge?: boolean;
 }
@@ -73,7 +75,7 @@ export function fixLoop(deps: LoopDeps): CaseRunner {
       const prompt = buildPrompt(ctx, open, extra);
       const { run } = await runSurgeon({
         store, log, slug, caseDir: ctx.caseDir, cloneDir: clone.dir, attempt, prompt,
-        ...(deps.tirion ? { runner: deps.tirion } : {}), ...(deps.sleep ? { sleep: deps.sleep } : {})
+        ...(deps.tirion ? { runner: deps.tirion } : {}), ...(deps.maxConnectionRetries !== undefined ? { maxConnectionRetries: deps.maxConnectionRetries } : {}), ...(deps.sleep ? { sleep: deps.sleep } : {})
       });
       let reason: string | undefined;
       let issues: SonarIssue[] = [];
