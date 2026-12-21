@@ -74,12 +74,15 @@ export async function runClerk(o: ClerkOptions): Promise<{ instructions: string;
   };
   // A stalled or lost model stream is retried with growing waits. A failed call is not saved, so it does not use up the cap.
   const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  // a spent quota will not come back in a minute: do not wait for it here
+  const blocked = (): boolean => (o.provider as { quotaBlockedUntil?: () => number | undefined }).quotaBlockedUntil?.() !== undefined;
   let text = left > 0 ? await ask() : undefined;
-  for (let retry = 1; !text && left > 0 && retry <= 3; retry++) {
+  for (let retry = 1; !text && left > 0 && !blocked() && retry <= 3; retry++) {
     o.log.append({ event: "clerk.retry", case: o.slug, attempt: o.attempt, retry, waitMs: retry * 30_000 });
     await sleep(retry * 30_000);
     text = await ask();
   }
+  if (!text && blocked()) throw new Error("clerk: the model's quota is spent");
   if (!text) throw new Error(left > 0 ? "clerk got no reply from the model after 4 tries; run npm run fix again" : "clerk: AI call cap reached for this case");
   const instructions = redact(text.trim()).slice(0, MAX_INSTRUCTIONS_CHARS);
   o.store.state.aiCalls = trialCallsMade(o.trialCaseDir) + trialCallsMade(join(o.caseDir, "clerk"));

@@ -10,6 +10,7 @@ import { fixLoop } from "./fixloop.ts";
 import { githubClient } from "./github.ts";
 import { defaultProjectKey, sonarClient } from "./sonar.ts";
 import { resumeNight, startNight, type NightOptions } from "./night.ts";
+import { quotaGate } from "./quota.ts";
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -21,16 +22,20 @@ const opts = { cwd, runsRoot: arg("runs-dir") ?? join(cwd, "runs") };
 const cmd = process.argv[2];
 
 const originUrl = (): string => execFileSync("git", ["remote", "get-url", "origin"], { cwd, encoding: "utf8" }).trim();
-const gemini = () => createGeminiProvider({ model: resolveModelName(arg("model")), apiKey: readGeminiKey() });
+const quota = quotaGate(join(opts.runsRoot, "quota.json"));
+const gemini = (name: string | undefined = arg("model")) => {
+  const model = resolveModelName(name);
+  return quota.wrap(createGeminiProvider({ model, apiKey: readGeminiKey() }), model);
+};
 
-function realFixLoop(allowMerge: boolean) {
+function realFixLoop(allowMerge: boolean, model?: string) {
   const source = originUrl();
   return fixLoop({
     source,
     nodeModulesFrom: join(cwd, "node_modules"),
     github: githubClient({ remoteUrl: source }),
     sonar: sonarClient({ projectKey: arg("sonar-project") ?? defaultProjectKey(source) }),
-    clerkModel: gemini(),
+    clerkModel: gemini(model),
     allowMerge,
     // a night run has other work: after two waits it puts the case aside and comes back to it
     ...(cmd?.startsWith("night") ? { maxConnectionRetries: 2 } : {})
@@ -38,7 +43,12 @@ function realFixLoop(allowMerge: boolean) {
 }
 
 /** A night run merges what policy allows: hung juries and test edits still wait for a person. */
-const nightOptions = (): NightOptions => ({ ...opts, provider: gemini, fixer: () => realFixLoop(true) });
+const nightOptions = (): NightOptions => ({
+  ...opts,
+  provider: gemini,
+  fixer: (model) => realFixLoop(true, model),
+  quotaBlockedUntil: (model) => quota.blockedUntil(resolveModelName(model))
+});
 
 if (cmd === "court") {
   const hours = Number(arg("hours"));
@@ -59,7 +69,7 @@ if (cmd === "court") {
     console.error("usage: npm run night -- --hours <positive number>");
     process.exit(2);
   }
-  const meta = await startNight(nightOptions(), { hours, ...(arg("run-id") ? { runId: arg("run-id") as string } : {}) });
+  const meta = await startNight(nightOptions(), { hours, model: resolveModelName(arg("model")), ...(arg("run-id") ? { runId: arg("run-id") as string } : {}) });
   console.log(`night ${meta.runId} finished after ${meta.round} round(s)`);
 } else if (cmd === "night-resume") {
   const meta = await resumeNight(nightOptions(), arg("run-id"));
@@ -79,8 +89,7 @@ if (cmd === "court") {
     console.error("usage: npm run trial -- --run <run-id> [--test <substring>] [--model <name>] [--max-calls N]");
     process.exit(2);
   }
-  const model = resolveModelName(arg("model"));
-  const provider = createGeminiProvider({ model, apiKey: readGeminiKey() });
+  const provider = gemini();
   const maxCalls = arg("max-calls") ? Number(arg("max-calls")) : undefined;
   const results = await runTrial({ ...opts, runId: run, provider, ...(arg("test") ? { test: arg("test") as string } : {}), ...(maxCalls ? { maxCalls } : {}) });
   for (const r of results) console.log(`${r.testName}: ${r.verdict.verdict} - ${r.verdict.reason}`);

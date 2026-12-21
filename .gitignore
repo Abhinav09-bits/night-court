@@ -9,6 +9,8 @@ coverage/
 # Bulky run data: batch files and checkpoints are not committed for new runs.
 runs/*/batches/
 runs/*/checkpoint.json
+# Models whose daily quota is spent, and until when.
+runs/quota.json
 # Trial step files (cases, saved AI calls, reruns) stay local; only trial/log.jsonl is committable.
 runs/*/trial/*
 !runs/*/trial/log.jsonl

@@ -35,4 +35,4 @@ npm run night -- --hours 6
 npm run night:resume        # after a kill: same run, same deadline
 ```
 
-One run folder and one `log.jsonl`. It repeats a Detective round, a trial for each new flaky test and the fix loop for each verdict that allows a fix, until the deadline. It merges pull requests that pass every check; hung juries and test edits wait for you. A failed service call is logged, waits with backoff, and the other work carries on. Keep the machine awake: the deadline is counted on a clock that can stop during sleep.
+One run folder and one `log.jsonl`. It repeats a Detective round, a trial for each new flaky test and the fix loop for each verdict that allows a fix, until the deadline. It merges pull requests that pass every check; hung juries and test edits wait for you. A failed service call is logged, waits with backoff, and the other work carries on. A 429 that asks for more than 2 minutes blocks that model until then (saved in `runs/quota.json`): no call is sent and trials are skipped. Pick the model with `--model`; a resume keeps it. Keep the machine awake: the deadline is counted on a clock that can stop during sleep.

@@ -10,9 +10,11 @@ import { runTrial, type TrialOptions } from "./trial.ts";
 
 export interface NightOptions extends CourtOptions {
   /** Called per trial, so a missing key or an outage fails that task only. */
-  readonly provider: () => ModelProvider;
+  readonly provider: (model?: string) => ModelProvider;
   /** The fix loop for one case. Called per case, for the same reason. */
-  readonly fixer: () => CaseRunner;
+  readonly fixer: (model?: string) => CaseRunner;
+  /** Wall-clock time until which the model's quota is spent: no trial is started before it. */
+  readonly quotaBlockedUntil?: (model?: string) => number | undefined;
   /** Test seams. */
   readonly detective?: (meta: RunMeta, paths: RunPaths, log: RunLog, resume: boolean) => Promise<void>;
   readonly rerun?: TrialOptions["rerun"];
@@ -62,6 +64,7 @@ async function nightLoop(o: NightOptions, meta: RunMeta, paths: RunPaths, log: R
   const trialDir = join(paths.dir, "trial");
   const casesDir = join(trialDir, "cases");
   let first = resume;
+  let pausedUntil: number | undefined;
   const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const tasks = backoff(log, o.now ?? (() => performance.now()));
   for (let loop = 0; !limitReached() && loop < (o.maxLoops ?? Number.POSITIVE_INFINITY); loop++) {
@@ -76,8 +79,14 @@ async function nightLoop(o: NightOptions, meta: RunMeta, paths: RunPaths, log: R
       for (const c of buildCases(o.runsRoot, meta.runId, o.cwd)) {
         if (limitReached()) break;
         if (savedTrial(trialDir, c.slug)) continue;
+        const until = o.quotaBlockedUntil?.(meta.model);
+        if (until !== undefined) {
+          if (until !== pausedUntil) log.append({ event: "night.trials_paused", until: new Date(until).toISOString(), reason: "model quota spent" });
+          pausedUntil = until;
+          break;
+        }
         const ran = await tasks.run(`trial:${c.slug}`, () =>
-          runTrial({ cwd: o.cwd, runsRoot: o.runsRoot, runId: meta.runId, only: c.slug, log, provider: o.provider(), ...(o.rerun ? { rerun: o.rerun } : {}) })
+          runTrial({ cwd: o.cwd, runsRoot: o.runsRoot, runId: meta.runId, only: c.slug, log, provider: o.provider(meta.model), ...(o.rerun ? { rerun: o.rerun } : {}) })
         );
         worked ||= ran;
       }
@@ -90,7 +99,7 @@ async function nightLoop(o: NightOptions, meta: RunMeta, paths: RunPaths, log: R
       if (!trial || trial.verdict.verdict === "needs human") continue;
       const state = readJson<CaseFix>(fixPaths(o.runsRoot, meta.runId).state(slug));
       if (state && state.status !== "running") continue;
-      const ran = await tasks.run(`fix:${slug}`, () => runFix({ cwd: o.cwd, runsRoot: o.runsRoot, runId: meta.runId, only: slug, log }, o.fixer()));
+      const ran = await tasks.run(`fix:${slug}`, () => runFix({ cwd: o.cwd, runsRoot: o.runsRoot, runId: meta.runId, only: slug, log }, o.fixer(meta.model)));
       worked ||= ran;
     }
 
@@ -103,7 +112,7 @@ async function nightLoop(o: NightOptions, meta: RunMeta, paths: RunPaths, log: R
   return meta;
 }
 
-export async function startNight(o: NightOptions, args: { hours: number; runId?: string; files?: readonly string[] }): Promise<RunMeta> {
+export async function startNight(o: NightOptions, args: { hours: number; runId?: string; files?: readonly string[]; model?: string }): Promise<RunMeta> {
   const limitReached = hoursLimit(args.hours * 3_600_000);
   const runId = args.runId ?? newRunId();
   const paths = runPaths(o.runsRoot, runId);
@@ -118,10 +127,11 @@ export async function startNight(o: NightOptions, args: { hours: number; runId?:
     hours: args.hours,
     files: args.files ?? discoverTestFiles(o.cwd),
     round: 0,
-    status: "running"
+    status: "running",
+    ...(args.model ? { model: args.model } : {})
   };
   atomicWriteJson(paths.meta, meta);
-  log.append({ event: "night.started", runId, hours: args.hours, deadlineAt: meta.deadlineAt, files: meta.files });
+  log.append({ event: "night.started", runId, hours: args.hours, deadlineAt: meta.deadlineAt, files: meta.files, model: meta.model ?? null });
   return nightLoop(o, meta, paths, log, false, limitReached);
 }
 

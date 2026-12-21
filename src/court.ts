@@ -21,6 +21,8 @@ export interface RunMeta {
   status: "running" | "done";
   /** A night run is resumed by `night:resume`, never by `court:resume`. */
   readonly kind?: "night";
+  /** The night run's model, so a resume uses the same one. */
+  readonly model?: string;
 }
 
 export interface CheckpointFile {
