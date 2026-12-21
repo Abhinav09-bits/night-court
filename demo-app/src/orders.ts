@@ -11,12 +11,12 @@ export function orderTotalCents(order: Order, taxRate = 0.08): number {
   return sub + taxCents(sub, taxRate);
 }
 
-/** Day label for an order, used on invoices. */
+/** UTC day label for an order, used on invoices. */
 export function invoiceDate(order: Order): string {
   const d = order.createdAt;
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(d.getUTCDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
 }
 
