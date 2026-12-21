@@ -9,6 +9,7 @@ import { runFix } from "./fix.ts";
 import { fixLoop } from "./fixloop.ts";
 import { githubClient } from "./github.ts";
 import { defaultProjectKey, sonarClient } from "./sonar.ts";
+import { resumeNight, startNight, type NightOptions } from "./night.ts";
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -18,6 +19,24 @@ function arg(name: string): string | undefined {
 const cwd = process.cwd();
 const opts = { cwd, runsRoot: arg("runs-dir") ?? join(cwd, "runs") };
 const cmd = process.argv[2];
+
+const originUrl = (): string => execFileSync("git", ["remote", "get-url", "origin"], { cwd, encoding: "utf8" }).trim();
+const gemini = () => createGeminiProvider({ model: resolveModelName(arg("model")), apiKey: readGeminiKey() });
+
+function realFixLoop(allowMerge: boolean) {
+  const source = originUrl();
+  return fixLoop({
+    source,
+    nodeModulesFrom: join(cwd, "node_modules"),
+    github: githubClient({ remoteUrl: source }),
+    sonar: sonarClient({ projectKey: arg("sonar-project") ?? defaultProjectKey(source) }),
+    clerkModel: gemini(),
+    allowMerge
+  });
+}
+
+/** A night run merges what policy allows: hung juries and test edits still wait for a person. */
+const nightOptions = (): NightOptions => ({ ...opts, provider: gemini, fixer: () => realFixLoop(true) });
 
 if (cmd === "court") {
   const hours = Number(arg("hours"));
@@ -32,6 +51,18 @@ if (cmd === "court") {
   const meta = await resumeCourt(opts, arg("run-id"));
   if (!meta) console.log("no unfinished run to resume");
   else console.log(`run ${meta.runId} ${meta.status} after ${meta.round} round(s)`);
+} else if (cmd === "night") {
+  const hours = Number(arg("hours"));
+  if (!Number.isFinite(hours) || hours <= 0) {
+    console.error("usage: npm run night -- --hours <positive number>");
+    process.exit(2);
+  }
+  const meta = await startNight(nightOptions(), { hours, ...(arg("run-id") ? { runId: arg("run-id") as string } : {}) });
+  console.log(`night ${meta.runId} finished after ${meta.round} round(s)`);
+} else if (cmd === "night-resume") {
+  const meta = await resumeNight(nightOptions(), arg("run-id"));
+  if (!meta) console.log("no unfinished night run to resume");
+  else console.log(`night ${meta.runId} ${meta.status} after ${meta.round} round(s)`);
 } else if (cmd === "summary") {
   const run = arg("run");
   if (!run) {
@@ -65,17 +96,9 @@ if (cmd === "court") {
     console.error("usage: npm run fix -- --run <run-id> [--test <substring>]");
     process.exit(2);
   }
-  const source = execFileSync("git", ["remote", "get-url", "origin"], { cwd, encoding: "utf8" }).trim();
-  const results = await runFix({ ...opts, runId: run, ...(arg("test") ? { test: arg("test") as string } : {}) }, fixLoop({
-    source,
-    nodeModulesFrom: join(cwd, "node_modules"),
-    github: githubClient({ remoteUrl: source }),
-    sonar: sonarClient({ projectKey: arg("sonar-project") ?? defaultProjectKey(source) }),
-    clerkModel: createGeminiProvider({ model: resolveModelName(arg("model")), apiKey: readGeminiKey() }),
-    allowMerge: process.argv.includes("--allow-merge")
-  }));
+  const results = await runFix({ ...opts, runId: run, ...(arg("test") ? { test: arg("test") as string } : {}) }, realFixLoop(process.argv.includes("--allow-merge")));
   for (const r of results) console.log(`${r.testName}: ${r.status}${r.reason ? ` - ${r.reason}` : ""}`);
 } else {
-  console.error("usage: court --hours N | resume [--run-id ID] | summary --run ID | trial --run ID | rejudge --run ID | fix --run ID");
+  console.error("usage: night --hours N | night-resume | court --hours N | resume [--run-id ID] | summary --run ID | trial --run ID | rejudge --run ID | fix --run ID");
   process.exit(2);
 }

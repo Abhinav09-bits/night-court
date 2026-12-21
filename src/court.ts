@@ -19,6 +19,8 @@ export interface RunMeta {
   readonly files: readonly string[];
   round: number;
   status: "running" | "done";
+  /** A night run is resumed by `night:resume`, never by `court:resume`. */
+  readonly kind?: "night";
 }
 
 export interface CheckpointFile {
@@ -123,22 +125,24 @@ export function hoursLimit(remainingMs: number, now: () => number = () => perfor
   return () => now() >= stopAt;
 }
 
-async function runRounds(opts: CourtOptions, meta: RunMeta, paths: RunPaths, log: RunLog, resume: boolean, limitReached: () => boolean): Promise<RunMeta> {
+/** One Detective round. With `resume`, an unfinished round continues from its saved checkpoint. */
+export async function runRound(opts: CourtOptions, meta: RunMeta, paths: RunPaths, log: RunLog, resume: boolean): Promise<void> {
   const runner = makeRunner(opts, paths, log, meta.runId, () => meta.round);
-  let resumeFrom = resume ? readJson<CheckpointFile>(paths.checkpoint) : undefined;
-  for (;;) {
-    const workflow = roundWorkflow(meta.runId, meta.round, meta.files);
-    const cp = resumeFrom && resumeFrom.round === meta.round && resumeFrom.checkpoint.phase !== "finished" ? resumeFrom : undefined;
-    resumeFrom = undefined;
-    log.append({ event: cp ? "round.resumed" : "round.started", round: meta.round, workflowId: workflow.id, fromCheckpoint: cp?.checkpoint.id ?? null });
-    const out = cp
-      ? await runner.resume(workflow, { input: {} }, { checkpoint: cp.checkpoint, runId: cp.runId })
-      : await runner.run(workflow, { input: {} });
-    log.append({ event: "round.finished", round: meta.round, status: out.status, supersteps: out.supersteps });
-    if (out.status !== "succeeded") {
-      throw new Error(`round ${meta.round} ended ${out.status}`);
-    }
-    meta.round += 1;
+  const saved = resume ? readJson<CheckpointFile>(paths.checkpoint) : undefined;
+  const cp = saved && saved.round === meta.round && saved.checkpoint.phase !== "finished" ? saved : undefined;
+  const workflow = roundWorkflow(meta.runId, meta.round, meta.files);
+  log.append({ event: cp ? "round.resumed" : "round.started", round: meta.round, workflowId: workflow.id, fromCheckpoint: cp?.checkpoint.id ?? null });
+  const out = cp
+    ? await runner.resume(workflow, { input: {} }, { checkpoint: cp.checkpoint, runId: cp.runId })
+    : await runner.run(workflow, { input: {} });
+  log.append({ event: "round.finished", round: meta.round, status: out.status, supersteps: out.supersteps });
+  if (out.status !== "succeeded") throw new Error(`round ${meta.round} ended ${out.status}`);
+  meta.round += 1;
+}
+
+async function runRounds(opts: CourtOptions, meta: RunMeta, paths: RunPaths, log: RunLog, resume: boolean, limitReached: () => boolean): Promise<RunMeta> {
+  for (let first = resume; ; first = false) {
+    await runRound(opts, meta, paths, log, first);
     const done = limitReached();
     meta.status = done ? "done" : "running";
     atomicWriteJson(paths.meta, meta);
@@ -180,7 +184,10 @@ export function findUnfinishedRun(runsRoot: string): string | undefined {
     .map((d) => d.name)
     .sort()
     .reverse();
-  return ids.find((id) => readJson<RunMeta>(runPaths(runsRoot, id).meta)?.status === "running");
+  return ids.find((id) => {
+    const m = readJson<RunMeta>(runPaths(runsRoot, id).meta);
+    return m?.status === "running" && m.kind !== "night";
+  });
 }
 
 export async function resumeCourt(opts: CourtOptions, runId?: string): Promise<RunMeta | undefined> {

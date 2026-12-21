@@ -81,6 +81,10 @@ export interface TrialOptions {
   /** Case filter: lower-case substring of the test name. Default "invoice date". */
   readonly test?: string;
   readonly maxCalls?: number;
+  /** Exactly one case, by slug. Overrides `test`. */
+  readonly only?: string;
+  /** Shared log (a night run keeps one). Default: the trial's own log. */
+  readonly log?: RunLog;
   /** Test seam: how the case's test is rerun under a condition. Defaults to the real detective. */
   readonly rerun?: (c: FlakyCase) => Rerun;
 }
@@ -128,10 +132,10 @@ async function parsedTurn<T>(
 export async function runTrial(o: TrialOptions): Promise<TrialResult[]> {
   const paths = runPaths(o.runsRoot, o.runId);
   const trialDir = join(paths.dir, "trial");
-  const log = new RunLog(join(trialDir, "log.jsonl")); // never the finished run's own log.jsonl
-  const wanted = (o.test ?? "invoice date").toLowerCase();
+  const log = o.log ?? new RunLog(join(trialDir, "log.jsonl")); // never the finished run's own log.jsonl
+  const wanted = o.only ?? (o.test ?? "invoice date").toLowerCase();
   log.append({ event: "trial.started", runId: o.runId, model: o.provider.id, filter: wanted, maxCalls: o.maxCalls ?? DEFAULT_MAX_AI_CALLS });
-  const cases = buildCases(o.runsRoot, o.runId, o.cwd).filter((c) => c.testName.toLowerCase().includes(wanted));
+  const cases = buildCases(o.runsRoot, o.runId, o.cwd).filter((c) => (o.only ? c.slug === o.only : c.testName.toLowerCase().includes(wanted)));
   if (cases.length === 0) throw new Error(`no flaky test matches "${wanted}"`);
   const results: TrialResult[] = [];
   for (const c of cases) {
