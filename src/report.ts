@@ -76,7 +76,7 @@ function readDirJson<T>(dir: string, pick: (name: string) => string): T[] {
 function headline(cases: readonly CaseFix[], trials: readonly TrialResult[], hung: number, needsHuman: number, failedAttempts: number, h: number): string {
   const merged = cases.filter((c) => c.status === "merged");
   const waiting = cases.filter((c) => c.status === "awaiting human merge");
-  const name = (c: CaseFix): string => `“${clip(c.testName)}”`;
+  const name = (c: CaseFix): string => `${clip(c.testName).replace(/^intentionally flaky\s+/i, "").split(" ")[0]} test`;
   if (merged.length > 0) return merged.length === 1 ? `${name(merged[0] as CaseFix)} fixed and merged overnight` : `${merged.length} flaky tests fixed and merged overnight`;
   if (waiting.length > 0) return waiting.length === 1 ? `${name(waiting[0] as CaseFix)} found guilty, fix awaits your signature` : `${waiting.length} tests found guilty, fixes await your signature`;
   if (hung > 0) return `Jury hangs after a ${h.toFixed(1)}-hour sitting`;
@@ -123,12 +123,14 @@ export function buildReportParts(runsRoot: string, runId: string): ReportParts {
   // NEEDS YOUR ATTENTION
   L.push("## NEEDS YOUR ATTENTION", "");
   const attention: string[] = [];
+  let openPrs = 0;
   for (const f of fixes) {
     for (const k of Object.keys(f.steps).sort()) {
       const m = /^a(\d+)\.pr$/.exec(k);
       if (m && f.status !== "merged") {
         const pr = f.steps[k] as { number: number; url: string };
         const cause = f.status === "awaiting human merge" ? waitCause(f) : undefined;
+        openPrs++;
         const link = `[PR #${pr.number}](${pr.url})`;
         const why = f.status === "awaiting human merge" ? (cause ? `waiting for you because ${cause}.` : "waiting for you to merge.") : `${f.status}${f.statusReason ? `: ${clip(f.statusReason).replace(/\.$/, "")}` : ""}.`;
         attention.push(`- ${link} — ${why}`);
@@ -230,7 +232,6 @@ export function buildReportParts(runsRoot: string, runId: string): ReportParts {
   L.push("- Court report: `trial/<case>/result.json` (`verdict`) and `verdict` events in `log.jsonl`.");
   L.push("- Surgery: `fix/<case>/state.json` (steps `aN.surgeon`, `aN.judge`, `aN.pr`, `aN.sonar`, `status`) and `fix/<case>/aN.tirion-result.json`.");
   L.push("- Wrong: `attempt.failed`, `model.call.failed`, `model.call.refused`, `agent.turn.failed`, `turn.invalid`, `turn.repair_failed`, `night.task_failed`, `night.task_gave_up`, `night.trials_paused`, `tirion.connection_lost` events in `log.jsonl`; refused commands from `permissions.denied` and `tools.denials` in the Tirion result files.", "");
-  const openPrs = attention.filter((a) => a.startsWith("- Open pull request")).length;
   const subhead = `${count("round.finished")} rounds, ${s.totalRuns} test runs, ${trials.length} case${trials.length === 1 ? "" : "s"} heard; ${openPrs} open pull request${openPrs === 1 ? "" : "s"}, ${hung.length} hung jury, ${needsHuman.length} needs human.`;
   const front: ReportFront = {
     runId,
