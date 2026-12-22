@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildReport, publishReport, writeReport } from "../src/report.ts";
+import { renderHtml } from "../src/report-html.ts";
 
 const w = (path: string, data: unknown) => {
   mkdirSync(join(path, ".."), { recursive: true });
@@ -121,6 +122,39 @@ describe("morning report", () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+
+  it("themes the HTML by the IST month of the run start", () => {
+    const root = mkdtempSync(join(tmpdir(), "nc-report-"));
+    try {
+      const id = fakeRun(root, false);
+      writeReport(root, id);
+      const html = readFileSync(join(root, id, "morning-report.html"), "utf8");
+      expect(html).toContain("New Year edition");
+      expect(html).toContain("--accent:#1d4e89");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("has its own theme for each of the 12 months, with no images or scripts", () => {
+    const front = { runId: "r", date: "d", edition: "Morning edition", status: "done", headline: "H", subhead: "S" };
+    const lines = ["## NEEDS YOUR ATTENTION", "", "- fact one", ""];
+    const plain = renderHtml(front, lines);
+    const ribbons = ["New Year", "Valentine", "Spring", "Rain", "Summer", "Monsoon", "Monsoon", "Independence Day", "Harvest", "Halloween", "Diwali", "Christmas"];
+    const accents = new Set<string>();
+    for (let m = 1; m <= 12; m++) {
+      const html = renderHtml({ ...front, month: m }, lines);
+      expect(html).toContain(`<div class="ribbon">${ribbons[m - 1]} edition</div>`);
+      expect(html.match(/<svg class="doodle/g)).toHaveLength(2);
+      expect(html).toContain("@media print{.doodle{display:none}}");
+      expect(html).toContain("<li>fact one</li>");
+      expect(html).not.toContain("<script");
+      expect(html).not.toContain("<img");
+      accents.add(/:root\{--accent:(#[0-9a-f]{6})\}main/.exec(html)?.[1] ?? "");
+    }
+    expect(accents.size).toBe(12);
+    expect(plain).not.toContain("class=\"ribbon\"");
   });
 
   it("says nothing went wrong only when the log shows nothing", () => {

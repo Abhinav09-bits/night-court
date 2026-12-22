@@ -238,6 +238,7 @@ export function buildReportParts(runsRoot: string, runId: string): ReportParts {
     date: new Date(s.start).toLocaleDateString("en-GB", { dateStyle: "full", timeZone: "Asia/Kolkata" }) + " (IST)",
     dateSmall: new Date(s.start).toLocaleDateString("en-GB", { dateStyle: "full", timeZone: "UTC" }) + " UTC",
     edition: "Morning edition",
+    month: Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", month: "numeric" }).format(new Date(s.start))),
     status: meta.status,
     ...(meta.model ? { model: meta.model } : {}),
     headline: headlineText,
