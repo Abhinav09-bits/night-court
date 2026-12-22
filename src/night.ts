@@ -20,8 +20,22 @@ export interface NightOptions extends CourtOptions {
   readonly rerun?: TrialOptions["rerun"];
   readonly maxLoops?: number;
   readonly sleep?: (ms: number) => Promise<void>;
-  /** Monotonic milliseconds, for the backoff. */
+  /** Monotonic milliseconds, for the backoff and the --hours limit. */
   readonly now?: () => number;
+  /** Wall-clock milliseconds (Date.now), the second clock the --hours limit must also reach. */
+  readonly wallNow?: () => number;
+  /** Runs after night.finished is logged (the morning report). A failure is logged, never thrown. */
+  readonly onFinished?: (meta: RunMeta, paths: RunPaths, log: RunLog) => void | Promise<void>;
+}
+
+/**
+ * The --hours limit is reached only when BOTH the monotonic clock and the wall clock have passed it:
+ * a suspended machine (WSL) stops the first, a wall-clock step stops the second, and either alone ended a run early.
+ */
+export function bothClocksLimit(remainingMs: number, mono: () => number, wall: () => number): () => boolean {
+  const monoDone = hoursLimit(remainingMs, mono);
+  const wallStop = wall() + remainingMs;
+  return () => monoDone() && wall() >= wallStop;
 }
 
 export const BACKOFF_FIRST_MS = 30_000;
@@ -60,13 +74,16 @@ export function backoff(log: RunLog, now: () => number) {
 }
 
 async function nightLoop(o: NightOptions, meta: RunMeta, paths: RunPaths, log: RunLog, resume: boolean, limitReached: () => boolean): Promise<RunMeta> {
+  const mono = o.now ?? (() => performance.now());
+  const wall = o.wallNow ?? (() => Date.now());
+  const monoStart = mono();
   const detective = o.detective ?? (async (m, p, l, r) => runRound(o, m, p, l, r));
   const trialDir = join(paths.dir, "trial");
   const casesDir = join(trialDir, "cases");
   let first = resume;
   let pausedUntil: number | undefined;
   const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
-  const tasks = backoff(log, o.now ?? (() => performance.now()));
+  const tasks = backoff(log, mono);
   for (let loop = 0; !limitReached() && loop < (o.maxLoops ?? Number.POSITIVE_INFINITY); loop++) {
     let worked = await tasks.run("detective", async () => {
       const resumeRound = first;
@@ -108,17 +125,30 @@ async function nightLoop(o: NightOptions, meta: RunMeta, paths: RunPaths, log: R
   }
   meta.status = "done";
   atomicWriteJson(paths.meta, meta);
-  log.append({ event: "night.finished", runId: meta.runId, rounds: meta.round });
+  const monoMs = Math.round(mono() - monoStart);
+  const wallMs = Math.round(wall() - Date.parse(meta.startedAt));
+  log.append({
+    event: "night.finished", runId: meta.runId, rounds: meta.round, hours: meta.hours,
+    // monoMs counts this process only (performance.now restarts on resume); wallMs counts from startedAt
+    monoMs, wallMs, monoHours: Number((monoMs / 3_600_000).toFixed(4)), wallHours: Number((wallMs / 3_600_000).toFixed(4))
+  });
+  if (o.onFinished) {
+    try {
+      await o.onFinished(meta, paths, log);
+    } catch (e) {
+      log.append({ event: "report.failed", error: redact(e instanceof Error ? e.message : String(e)).slice(0, 500) });
+    }
+  }
   return meta;
 }
 
 export async function startNight(o: NightOptions, args: { hours: number; runId?: string; files?: readonly string[]; model?: string }): Promise<RunMeta> {
-  const limitReached = hoursLimit(args.hours * 3_600_000);
+  const limitReached = bothClocksLimit(args.hours * 3_600_000, o.now ?? (() => performance.now()), o.wallNow ?? (() => Date.now()));
   const runId = args.runId ?? newRunId();
   const paths = runPaths(o.runsRoot, runId);
   if (existsSync(paths.meta)) throw new Error(`run ${runId} already exists: use night:resume`);
   const log = new RunLog(paths.log);
-  const now = Date.now();
+  const now = (o.wallNow ?? (() => Date.now()))();
   const meta: RunMeta = {
     runId,
     kind: "night",
@@ -155,8 +185,8 @@ export async function resumeNight(o: NightOptions, runId?: string): Promise<RunM
   if (meta?.kind !== "night") throw new Error(`${id} is not a night run`);
   if (meta.status === "done") return meta;
   // The time left is read from the saved deadline once; after that only the monotonic clock counts.
-  const left = Math.min(meta.hours * 3_600_000, Math.max(0, Date.parse(meta.deadlineAt) - Date.now()));
+  const left = Math.min(meta.hours * 3_600_000, Math.max(0, Date.parse(meta.deadlineAt) - (o.wallNow ?? (() => Date.now()))()));
   const log = new RunLog(paths.log);
   log.append({ event: "night.resumed", runId: id, round: meta.round, deadlineAt: meta.deadlineAt, msLeft: left });
-  return nightLoop(o, meta, paths, log, true, hoursLimit(left));
+  return nightLoop(o, meta, paths, log, true, bothClocksLimit(left, o.now ?? (() => performance.now()), o.wallNow ?? (() => Date.now())));
 }

@@ -10,6 +10,7 @@ import { fixLoop } from "./fixloop.ts";
 import { githubClient } from "./github.ts";
 import { defaultProjectKey, sonarClient } from "./sonar.ts";
 import { resumeNight, startNight, type NightOptions } from "./night.ts";
+import { writeReport } from "./report.ts";
 import { quotaGate } from "./quota.ts";
 
 function arg(name: string): string | undefined {
@@ -47,7 +48,11 @@ const nightOptions = (): NightOptions => ({
   ...opts,
   provider: gemini,
   fixer: (model) => realFixLoop(true, model),
-  quotaBlockedUntil: (model) => quota.blockedUntil(resolveModelName(model))
+  quotaBlockedUntil: (model) => quota.blockedUntil(resolveModelName(model)),
+  onFinished: (meta, _paths, log) => {
+    const file = writeReport(opts.runsRoot, meta.runId);
+    log.append({ event: "report.written", file });
+  }
 });
 
 if (cmd === "court") {
@@ -83,6 +88,13 @@ if (cmd === "court") {
   }
   const s = writeSummary(opts.runsRoot, run);
   console.log(`summary.json written for ${s.runId}: ${s.uniqueBatchesCompleted} batches, ${s.totalRuns} runs, ${s.duplicateBatches.length} duplicates`);
+} else if (cmd === "report") {
+  const run = arg("run");
+  if (!run) {
+    console.error("usage: npm run report -- --run <run-id>");
+    process.exit(2);
+  }
+  console.log(`morning report written: ${writeReport(opts.runsRoot, run)}`);
 } else if (cmd === "trial") {
   const run = arg("run");
   if (!run) {
@@ -110,6 +122,6 @@ if (cmd === "court") {
   const results = await runFix({ ...opts, runId: run, ...(arg("test") ? { test: arg("test") as string } : {}) }, realFixLoop(process.argv.includes("--allow-merge")));
   for (const r of results) console.log(`${r.testName}: ${r.status}${r.reason ? ` - ${r.reason}` : ""}`);
 } else {
-  console.error("usage: night --hours N | night-resume | court --hours N | resume [--run-id ID] | summary --run ID | trial --run ID | rejudge --run ID | fix --run ID");
+  console.error("usage: night --hours N | night-resume | court --hours N | resume [--run-id ID] | summary --run ID | report --run ID | trial --run ID | rejudge --run ID | fix --run ID");
   process.exit(2);
 }
