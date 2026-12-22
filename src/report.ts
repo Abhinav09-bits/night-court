@@ -1,6 +1,7 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import type { CaseFix } from "./fix-state.ts";
+import { renderHtml, type ReportFront } from "./report-html.ts";
 import { readJson, redact, runPaths } from "./store.ts";
 import { buildSummary } from "./summary.ts";
 
@@ -20,10 +21,20 @@ interface TirionResult {
 }
 
 const str = (v: unknown): string => (typeof v === "string" ? v : v === undefined || v === null ? "" : JSON.stringify(v));
-const clip = (s: string, n = 200): string => {
-  const one = redact(s).replace(/\s+/g, " ").trim();
-  return one.length > n ? `${one.slice(0, n - 1)}…` : one;
-};
+/** The full text on one line: whitespace collapsed, secrets redacted, nothing cut off. */
+const clip = (s: string): string => redact(s).replace(/\s+/g, " ").trim();
+
+/** Why a pull request waits for a person, from the saved verdict and judge steps; undefined when no review rule applies. */
+function waitCause(f: CaseFix): string | undefined {
+  const hungJury = f.verdict === "hung jury";
+  const testEdited = Object.keys(f.steps).some((k) => /^a\d+\.judge$/.test(k) && (f.steps[k] as { testsChanged?: boolean }).testsChanged === true);
+  if (hungJury && testEdited) return "hung jury and a test file was edited";
+  if (hungJury) return "hung jury";
+  if (testEdited) return "a test file was edited";
+  return undefined;
+}
+
+const COURT_OR_FIX = /^(trial\.|verdict$|case\.|fix\.|attempt\.|handoff$|rerun\.|agent\.turn|clerk\.|rejudge\.)/;
 const hours = (ms: number): string => `${(ms / 3_600_000).toFixed(2)} h`;
 const dur = (ms: number): string => {
   const m = Math.round(ms / 60_000);
@@ -53,18 +64,28 @@ function readDirJson<T>(dir: string, pick: (name: string) => string): T[] {
 }
 
 /** The headline comes from the biggest real event, using fixed templates. Counts only; nothing is invented. */
-function headline(cases: readonly CaseFix[], trials: readonly TrialResult[], hung: number, failedAttempts: number, h: number): string {
+function headline(cases: readonly CaseFix[], trials: readonly TrialResult[], hung: number, needsHuman: number, failedAttempts: number, h: number): string {
   const merged = cases.filter((c) => c.status === "merged");
   const waiting = cases.filter((c) => c.status === "awaiting human merge");
   if (merged.length > 0) return `${merged.length} FLAKY TEST${merged.length > 1 ? "S" : ""} FIXED AND MERGED OVERNIGHT`;
-  if (waiting.length > 0) return `${waiting.length} FIX READY, WAITING FOR A HUMAN TO MERGE${hung > 0 ? ` — ${hung} JUR${hung > 1 ? "IES" : "Y"} HUNG` : ""}`;
-  if (hung > 0) return `${hung} HUNG JUR${hung > 1 ? "IES" : "Y"} AFTER A ${h.toFixed(1)}-HOUR SITTING`;
+  const hungText = `${hung} JUR${hung > 1 ? "IES" : "Y"} HUNG`;
+  const needsText = `${needsHuman} CASE${needsHuman > 1 ? "S" : ""} NEED${needsHuman > 1 ? "" : "S"} A HUMAN`;
+  if (waiting.length > 0) return `${waiting.length} FIX READY, WAITING FOR A HUMAN TO MERGE${hung > 0 ? ` — ${hungText}` : ""}${needsHuman > 0 ? ` — ${needsText}` : ""}`;
+  if (hung > 0) return `${hungText} AFTER A ${h.toFixed(1)}-HOUR SITTING${needsHuman > 0 ? ` — ${needsText}` : ""}`;
+  if (needsHuman > 0) return `${needsText} AFTER A ${h.toFixed(1)}-HOUR SITTING`;
   if (failedAttempts > 0) return `${failedAttempts} REPAIR ATTEMPT${failedAttempts > 1 ? "S" : ""} FAILED, NOBODY MERGED`;
   if (trials.length > 0) return `${trials.length} CASE${trials.length > 1 ? "S" : ""} HEARD, NO REPAIRS NEEDED`;
   return `QUIET NIGHT: ${h.toFixed(1)} HOURS, NO CASES FILED`;
 }
 
-export function buildReport(runsRoot: string, runId: string): string {
+export interface ReportParts {
+  readonly md: string;
+  readonly front: ReportFront;
+  /** The markdown lines after the headline: the HTML body is rendered from these, so both files hold the same facts. */
+  readonly body: readonly string[];
+}
+
+export function buildReportParts(runsRoot: string, runId: string): ReportParts {
   const paths = runPaths(runsRoot, runId);
   const meta = readJson<{ hours: number; status: string; model?: string }>(paths.meta);
   if (!meta) throw new Error(`no readable meta.json for ${runId}`);
@@ -81,12 +102,15 @@ export function buildReport(runsRoot: string, runId: string): string {
     : [];
   const fixBySlug = new Map(fixes.map((f) => [f.slug, f]));
 
-  const hung = trials.filter((t) => t.verdict.verdict === "needs human");
+  const hung = trials.filter((t) => t.verdict.verdict === "hung jury");
+  const needsHuman = trials.filter((t) => t.verdict.verdict === "needs human");
   const failedAttempts = ev.filter((e) => e.event === "attempt.failed");
 
   const L: string[] = [];
   L.push(`# THE NIGHT COURT TIMES`, "", `*Run ${runId}${meta.model ? ` · model ${meta.model}` : ""} · status: ${meta.status}*`, "");
-  L.push(`## ${headline(fixes, trials, hung.length, failedAttempts.length, s.actualHours)}`, "");
+  const headlineText = headline(fixes, trials, hung.length, needsHuman.length, failedAttempts.length, s.actualHours);
+  L.push(`## ${headlineText}`, "");
+  const bodyStart = L.length;
 
   // NEEDS YOUR ATTENTION
   L.push("## NEEDS YOUR ATTENTION", "");
@@ -96,12 +120,14 @@ export function buildReport(runsRoot: string, runId: string): string {
       const m = /^a(\d+)\.pr$/.exec(k);
       if (m && f.status !== "merged") {
         const pr = f.steps[k] as { number: number; url: string };
-        attention.push(`- Open pull request #${pr.number}: ${pr.url} (${f.status}${f.statusReason ? `: ${f.statusReason}` : ""})`);
+        const cause = f.status === "awaiting human merge" ? waitCause(f) : undefined;
+        attention.push(`- Open pull request #${pr.number}: ${pr.url} (${f.status}${cause ? `, waits for a person because: ${cause}` : ""}${f.statusReason ? `; ${f.statusReason}` : ""})`);
       }
     }
     if (f.status === "needs human") attention.push(`- Case "${f.testName}" needs a human: ${f.statusReason ?? "no reason saved"}`);
   }
-  for (const t of hung) attention.push(`- Hung jury / needs human: "${t.testName}" — ${t.verdict.reason}`);
+  for (const t of hung) attention.push(`- Hung jury: "${t.testName}" — ${t.verdict.reason}`);
+  for (const t of needsHuman) attention.push(`- Needs human: "${t.testName}" — ${t.verdict.reason}`);
   L.push(...(attention.length > 0 ? attention : ["- Nothing: no open pull request, hung jury or needs-human case in this run's files."]), "");
 
   // numbers
@@ -130,18 +156,24 @@ export function buildReport(runsRoot: string, runId: string): string {
       const sonar = f.steps[`a${n}.sonar`] as { status: string; issues: unknown[] } | undefined;
       const parts = [
         `Tirion exit ${sg.exitCode}${sg.durationMs ? ` after ${dur(sg.durationMs)}` : ""}`,
-        `Judge: ${judge ? (judge.passed ? `passed${judge.reruns ? ` (${judge.reruns.passes}/${judge.reruns.runs} reruns)` : ""}` : `failed (${judge.reasons.map((r) => clip(r, 120)).join("; ")})`) : "not reached"}`,
+        `Judge: ${judge ? (judge.passed ? `passed${judge.reruns ? ` (${judge.reruns.passes}/${judge.reruns.runs} reruns)` : ""}` : `failed (${judge.reasons.map((r) => clip(r)).join("; ")})`) : "not reached"}`,
         `SonarQube gate: ${sonar ? `${sonar.status}, ${sonar.issues.length} new issue(s)` : "not reached"}`,
         `PR: ${pr ? `#${pr.number} ${pr.url}` : "none"}`
       ];
       L.push(`- Attempt ${n}: ${parts.join(" · ")}`);
     }
-    L.push(`- Merged or waiting: ${f.status === "merged" ? "merged" : f.status === "awaiting human merge" ? "waiting for a person" : f.status}`, "");
+    L.push(`- Merged or waiting: ${f.status === "merged" ? "merged" : f.status === "awaiting human merge" ? `waiting for a person${waitCause(f) ? ` (${waitCause(f)})` : ""}` : f.status}`, "");
   }
 
   // what went wrong
   L.push("## WHAT WENT WRONG", "");
   const wrong: string[] = [];
+  if (s.actualHours < s.plannedHours) {
+    const shortMin = Math.round((s.plannedHours - s.actualHours) * 60);
+    const activity = ev.filter((e) => COURT_OR_FIX.test(e.event) && typeof e.ts === "string");
+    const last = activity[activity.length - 1];
+    wrong.push(`- Night ran ${s.actualHours} h of wall-clock time (start to last log event), ${shortMin} min below the ${s.plannedHours} h planned. ${last ? `Last court or fix activity: ${last.event} at ${str(last.ts)}.` : "Detective only: no court or fix activity."}`);
+  }
   for (const e of failedAttempts) wrong.push(`- Failed attempt ${str(e.attempt)} on ${str(e.case)}: ${clip(str(e.reason))} (${str(e.ts)})`);
   const groups: [string, string][] = [
     ["model.call.failed", "Failed AI call"],
@@ -172,7 +204,7 @@ export function buildReport(runsRoot: string, runId: string): string {
       const sg = f.steps[k] as { resultFile?: string; exitCode: number };
       const r = sg.resultFile && existsSync(sg.resultFile) ? readJson<TirionResult>(sg.resultFile) : readJson<TirionResult>(join(fixDir, f.slug, `${k.split(".")[0]}.tirion-result.json`));
       const denied = (r?.permissions?.denied ?? 0) + (r?.tools?.denials ?? 0);
-      if (denied > 0) wrong.push(`- Refused commands in ${k.split(".")[0]} on ${f.slug}: ${denied} (from ${k.split(".")[0]}.tirion-result.json)${r?.error ? `; ${clip(r.error, 160)}` : ""}`);
+      if (denied > 0) wrong.push(`- Refused commands in ${k.split(".")[0]} on ${f.slug}: ${denied} (from ${k.split(".")[0]}.tirion-result.json)${r?.error ? `; ${clip(r.error)}` : ""}`);
     }
   }
   const retries = count("turn.repaired");
@@ -188,12 +220,42 @@ export function buildReport(runsRoot: string, runId: string): string {
   L.push("- Court report: `trial/<case>/result.json` (`verdict`) and `verdict` events in `log.jsonl`.");
   L.push("- Surgery: `fix/<case>/state.json` (steps `aN.surgeon`, `aN.judge`, `aN.pr`, `aN.sonar`, `status`) and `fix/<case>/aN.tirion-result.json`.");
   L.push("- Wrong: `attempt.failed`, `model.call.failed`, `model.call.refused`, `agent.turn.failed`, `turn.invalid`, `turn.repair_failed`, `night.task_failed`, `night.task_gave_up`, `night.trials_paused`, `tirion.connection_lost` events in `log.jsonl`; refused commands from `permissions.denied` and `tools.denials` in the Tirion result files.", "");
-  return L.join("\n");
+  const openPrs = attention.filter((a) => a.startsWith("- Open pull request")).length;
+  const subhead = `${count("round.finished")} rounds, ${s.totalRuns} test runs, ${trials.length} case${trials.length === 1 ? "" : "s"} heard; ${openPrs} open pull request${openPrs === 1 ? "" : "s"}, ${hung.length} hung jury, ${needsHuman.length} needs human.`;
+  const front: ReportFront = {
+    runId,
+    date: new Date(s.start).toLocaleDateString("en-GB", { dateStyle: "full", timeZone: "UTC" }) + " (UTC)",
+    edition: "Morning edition",
+    status: meta.status,
+    ...(meta.model ? { model: meta.model } : {}),
+    headline: headlineText,
+    subhead
+  };
+  return { md: L.join("\n"), front, body: L.slice(bodyStart) };
+}
+
+export function buildReport(runsRoot: string, runId: string): string {
+  return buildReportParts(runsRoot, runId).md;
+}
+
+export function buildReportHtml(runsRoot: string, runId: string): string {
+  const p = buildReportParts(runsRoot, runId);
+  return renderHtml(p.front, p.body);
+}
+
+/** Copies the run's HTML report to <docsDir>/morning-report/index.html (GitHub Pages). */
+export function publishReport(runsRoot: string, runId: string, docsDir: string): string {
+  const out = join(docsDir, "morning-report", "index.html");
+  mkdirSync(dirname(out), { recursive: true });
+  copyFileSync(join(runPaths(runsRoot, runId).dir, "morning-report.html"), out);
+  return out;
 }
 
 export function writeReport(runsRoot: string, runId: string): string {
-  const text = buildReport(runsRoot, runId);
-  const file = join(runPaths(runsRoot, runId).dir, "morning-report.md");
-  writeFileSync(file, text);
+  const parts = buildReportParts(runsRoot, runId);
+  const dir = runPaths(runsRoot, runId).dir;
+  const file = join(dir, "morning-report.md");
+  writeFileSync(file, parts.md);
+  writeFileSync(join(dir, "morning-report.html"), renderHtml(parts.front, parts.body));
   return file;
 }

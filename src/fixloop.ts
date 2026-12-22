@@ -122,7 +122,10 @@ export function fixLoop(deps: LoopDeps): CaseRunner {
           else if (g.issues.length > 0) reason = `SonarQube found ${g.issues.length} new issue(s)`;
           else {
             if (store.state.humanReview) {
-              store.setStatus("awaiting human merge", `PR #${pr.number} passed every check; a person merges (hung jury or test edited)`);
+              const hungJury = ctx.trial.verdict.verdict === "hung jury";
+              const testEdited = Object.keys(store.state.steps).some((k) => /^a\d+\.judge$/.test(k) && (store.state.steps[k] as { testsChanged?: boolean }).testsChanged === true);
+              const why = hungJury && testEdited ? "hung jury and a test file was edited" : hungJury ? "hung jury" : "a test file was edited";
+              store.setStatus("awaiting human merge", `PR #${pr.number} passed every check; a person merges (${why})`);
             } else if (!deps.allowMerge) {
               store.setStatus("awaiting human merge", `PR #${pr.number} passed every check; merging is not enabled yet`);
             } else {

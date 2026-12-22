@@ -10,7 +10,7 @@ import { fixLoop } from "./fixloop.ts";
 import { githubClient } from "./github.ts";
 import { defaultProjectKey, sonarClient } from "./sonar.ts";
 import { resumeNight, startNight, type NightOptions } from "./night.ts";
-import { writeReport } from "./report.ts";
+import { publishReport, writeReport } from "./report.ts";
 import { quotaGate } from "./quota.ts";
 
 function arg(name: string): string | undefined {
@@ -51,6 +51,7 @@ const nightOptions = (): NightOptions => ({
   quotaBlockedUntil: (model) => quota.blockedUntil(resolveModelName(model)),
   onFinished: (meta, _paths, log) => {
     const file = writeReport(opts.runsRoot, meta.runId);
+    publishReport(opts.runsRoot, meta.runId, join(cwd, "docs"));
     log.append({ event: "report.written", file });
   }
 });
@@ -95,6 +96,7 @@ if (cmd === "court") {
     process.exit(2);
   }
   console.log(`morning report written: ${writeReport(opts.runsRoot, run)}`);
+  console.log(`published for GitHub Pages: ${publishReport(opts.runsRoot, run, join(cwd, "docs"))}`);
 } else if (cmd === "trial") {
   const run = arg("run");
   if (!run) {

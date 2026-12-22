@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildReport, writeReport } from "../src/report.ts";
+import { buildReport, publishReport, writeReport } from "../src/report.ts";
 
 const w = (path: string, data: unknown) => {
   mkdirSync(join(path, ".."), { recursive: true });
@@ -33,9 +33,11 @@ function fakeRun(root: string, withTrouble: boolean): string {
   w(join(dir, "trial", "c1", "result.json"), { testName: "case one", slug: "c1", verdict: { verdict: "test", reason: "reruns confirmed" } });
   w(join(dir, "trial", "cases", "c2.json"), {});
   w(join(dir, "trial", "c2", "result.json"), { testName: "case two", slug: "c2", verdict: { verdict: "needs human", reason: "cause not confirmed" } });
+  w(join(dir, "trial", "cases", "c3.json"), {});
+  w(join(dir, "trial", "c3", "result.json"), { testName: "case three", slug: "c3", verdict: { verdict: "hung jury", reason: "no side conceded, and a long reason that must never be cut off " + "x".repeat(300) } });
   w(join(dir, "fix", "c1", "state.json"), {
     runId: id, slug: "c1", testName: "case one", verdict: "test", humanReview: false, status: "awaiting human merge", statusReason: "PR #7 passed", attempts: 1, aiCalls: 0, updatedAt: "x",
-    steps: { "a1.surgeon": { attempt: 1, exitCode: 0, durationMs: 120000 }, "a1.judge": { passed: true, reasons: [], reruns: { runs: 20, passes: 20 } }, "a1.pr": { number: 7, url: "https://example.test/pull/7" }, "a1.sonar": { status: "OK", issues: [] } }
+    steps: { "a1.surgeon": { attempt: 1, exitCode: 0, durationMs: 120000 }, "a1.judge": { passed: true, testsChanged: true, reasons: [], reruns: { runs: 20, passes: 20 } }, "a1.pr": { number: 7, url: "https://example.test/pull/7" }, "a1.sonar": { status: "OK", issues: [] } }
   });
   return id;
 }
@@ -49,9 +51,21 @@ describe("morning report", () => {
       expect(file).toBe(join(root, id, "morning-report.md"));
       const text = readFileSync(file, "utf8");
       expect(text).toContain("THE NIGHT COURT TIMES");
-      expect(text).toContain("1 FIX READY, WAITING FOR A HUMAN TO MERGE — 1 JURY HUNG");
+      const html = readFileSync(join(root, id, "morning-report.html"), "utf8");
+      expect(html).toContain("<h1>The Night Court Times</h1>");
+      expect(html).toContain("Run run-fake");
+      expect(html).toContain("Morning edition");
+      expect(html).toContain("1 FIX READY, WAITING FOR A HUMAN TO MERGE — 1 JURY HUNG — 1 CASE NEEDS A HUMAN");
+      expect(html).toContain("waits for a person because: a test file was edited");
+      expect(html).toContain("x".repeat(300));
+      expect(html).toContain('<span class="n">2</span><span class="l">Rounds</span>');
+      expect(text).toContain("1 FIX READY, WAITING FOR A HUMAN TO MERGE — 1 JURY HUNG — 1 CASE NEEDS A HUMAN");
       expect(text).toContain("Open pull request #7: https://example.test/pull/7");
-      expect(text).toContain('Hung jury / needs human: "case two"');
+      expect(text).toContain("waits for a person because: a test file was edited");
+      expect(text).toContain('Hung jury: "case three"');
+      expect(text).toContain('Needs human: "case two"');
+      expect(text).not.toContain("…");
+      expect(text).toContain("x".repeat(300));
       expect(text).toContain("Rounds: 2");
       expect(text).toContain("Test runs: 2");
       expect(text).toContain("Duplicate batches: 1");
@@ -62,6 +76,47 @@ describe("morning report", () => {
       expect(text).toContain("Failed AI call: 1×");
       expect(text).toContain("Quota / rate limit errors among failed AI calls: 1");
       expect(text).not.toMatch(/WHAT WENT WRONG\s+- Nothing/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("reports the wall-clock shortfall and a detective-only night", () => {
+    const root = mkdtempSync(join(tmpdir(), "nc-report-"));
+    try {
+      const id = fakeRun(root, false);
+      w(join(root, id, "log.jsonl"), [
+        { event: "night.started", ts: "2026-01-01T00:00:00.000Z" },
+        { event: "night.finished", ts: "2026-01-01T01:30:00.000Z" }
+      ].map((e) => JSON.stringify(e)).join("\n") + "\n");
+      expect(buildReport(root, id)).toContain("30 min below the 2 h planned. Detective only: no court or fix activity.");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("HTML holds the same key numbers as the .md, and publishes a copy", () => {
+    const root = mkdtempSync(join(tmpdir(), "nc-report-"));
+    try {
+      const id = fakeRun(root, true);
+      const file = writeReport(root, id);
+      const md = readFileSync(file, "utf8");
+      const html = readFileSync(join(root, id, "morning-report.html"), "utf8");
+      for (const label of ["Hours", "Rounds", "Test runs", "Duplicate batches"]) {
+        const m = new RegExp(`^- ${label}: (.*)$`, "m").exec(md);
+        expect(m).not.toBeNull();
+        const [value] = (m?.[1] ?? "").split(" (");
+        expect(html).toContain(`<span class="n">${value}</span><span class="l">${label}</span>`);
+      }
+      for (const stampText of ["Guilty", "Hung jury", "Needs human", "Awaiting merge"]) expect(html).toContain(`<div class="stamp">${stampText}</div>`);
+      expect(html).toContain('class="attention"');
+      expect(html).toContain('class="corrections"');
+      expect(html).not.toContain("<script");
+      expect(html).not.toContain("<img");
+      const docs = join(root, "docs");
+      const out = publishReport(root, id, docs);
+      expect(out).toBe(join(docs, "morning-report", "index.html"));
+      expect(readFileSync(out, "utf8")).toBe(html);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
