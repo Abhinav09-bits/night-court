@@ -1,0 +1,17 @@
+Plan approved with option 1: @future-agi/omega-core pinned to 1.5.0.
+Import from that exact name, no alias. Never install @omega/core.
+
+Change these things:
+1. Do NOT put runs/ in .gitignore. The logs must be committed as proof.
+   Make sure they never contain secrets.
+2. Run in rounds: one workflow per round, one step per batch. Repeat
+   rounds until --hours is reached. Include the round in the batch ID.
+   Resume continues the unfinished round and the original deadline.
+3. Save each batch result atomically before logging it as completed.
+   If a valid result already exists for a batch ID, skip that batch.
+4. Run each test's whole file with shuffled order, and record results
+   per test, so order and shared-state bugs can appear.
+
+Read the full crash-recovery doc and check the real types first.
+Build in small steps and commit after each one. Start now, and show
+me the real test output at the end.

@@ -1,0 +1,34 @@
+Build "Night Court": an overnight flaky-test crew in strict TypeScript
+on Node 22.18+, using @omega/core.
+
+Before coding, read these Omega docs and use only APIs you can verify:
+- docs/public-docs/how-to/workflows/resume-after-a-crash.md
+- docs/public-docs/how-to/multi-agent/supervise-cli-coding-agents.md
+(repo: github.com/future-agi/omega)
+Check how @omega/core is installed. If anything is unclear, stop and ask.
+
+MILESTONE 1 ONLY: Detective + crash recovery. No LLM calls yet.
+
+1. demo-app/: a small, realistic order service with about 12 Vitest
+   tests. Four are flaky: timezone, test order/shared state, async
+   race, and unseeded randomness. List the causes in
+   demo-app/ANSWERS.md. The crew must never read that file.
+2. Detective: run each test in batches of 10 while varying timezone,
+   order, seed and delay. Save the conditions, exit code, duration
+   and failure message for every run.
+3. Run it as an Omega workflow, one batch per step. On every
+   workflow.checkpointed event, save the checkpoint to disk using a
+   temp file and rename.
+4. Give each batch a stable ID. After a restart, never repeat a
+   completed batch.
+5. Append real timestamped events to runs/<run-id>/log.jsonl.
+   Never invent or backfill entries.
+6. Commands: `npm run court -- --hours 6` and `npm run court:resume`.
+7. Add an automated test that kills the process mid-run, resumes it,
+   and proves no completed batch ran twice.
+8. Add unit tests, a README, an open-source license and a .gitignore
+   covering .env. Keep intentionally flaky tests out of the main CI
+   suite.
+
+Show me a short plan first and wait for my approval before writing
+any code. After building, run everything and show me the real output.

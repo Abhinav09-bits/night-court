@@ -1,0 +1,15 @@
+{
+  "runId": "run-20261222T110300Z",
+  "kind": "night",
+  "startedAt": "2026-12-22T11:03:00.212Z",
+  "deadlineAt": "2026-12-22T18:03:00.212Z",
+  "hours": 7,
+  "files": [
+    "demo-app/tests/flaky/flaky.test.ts",
+    "demo-app/tests/stable/orders.test.ts",
+    "demo-app/tests/stable/pricing.test.ts"
+  ],
+  "round": 1890,
+  "status": "done",
+  "model": "gemini-3.5-flash-lite"
+}

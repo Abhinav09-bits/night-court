@@ -1,0 +1,41 @@
+MILESTONE 2 ONLY: the trial. Milestone 1 is done and works.
+Do not build the Surgeon, merging, SonarQube or the newspaper yet.
+
+FIRST
+- Delete your memory note about the "Night Court" git identity. Use my
+  normal git config for every commit.
+- Add a crash test that kills the process in the MIDDLE of a batch.
+  That batch must restart cleanly. Finished batches must not repeat.
+- runs/ is now 68 MB with 6012 files, too much for Git. For new runs,
+  ignore batch files and checkpoints. Keep log.jsonl and summary.json
+  committable. Show me the log sizes before committing any run.
+  Never delete or change existing run data.
+- Add `npm run summary -- --run <run-id>`. Build summary.json from the
+  real files: start, end, hours, longest gap, batches, duplicates, and
+  failures per test and condition.
+
+THEN BUILD, with real @future-agi/omega-core agents (check the types)
+1. Case builder: one case file per flaky test, with failure rate, when
+   it fails and passes, errors, batch IDs, test source and related app
+   source. It must handle thousands of batches and send the AI a short
+   summary, not raw files. Never read or send demo-app/ANSWERS.md.
+2. Prosecutor agent argues the TEST is at fault. Defender agent argues
+   the APP code is at fault. Each returns validated JSON: root cause,
+   evidence batch IDs, and conditions that reproduce the failure.
+   Each gets one rebuttal.
+3. Verdict in plain code, not AI: reject made-up batch IDs, rerun the
+   test under each side's conditions, and compare. If the evidence is
+   not clear, the verdict is "needs human".
+4. Model: Gemini through GEMINI_API_KEY in .env. List the models my key
+   can use, pick a current Flash model and tell me which. Make it
+   configurable. Never print, log or commit the key.
+5. Retry on rate limits and lost connections with increasing waits,
+   respect Retry-After, and cap the AI calls per case.
+6. Save each finished trial step. Never repeat a finished AI call after
+   a crash.
+7. Log every agent turn and handoff with real timestamps.
+8. Add `npm run trial -- --run <run-id>`. Unit tests use a fake model.
+   Use runs/run-20261220T010324Z for the real trial.
+
+Show me a short plan first and wait for my approval. Then build in small
+steps, commit each one, and finish with a real trial of one flaky test.

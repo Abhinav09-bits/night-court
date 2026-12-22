@@ -1,0 +1,616 @@
+{
+  "runId": "run-20261222T110300Z",
+  "start": "2026-12-22T11:03:00.212Z",
+  "end": "2026-12-22T17:41:49.255Z",
+  "plannedHours": 7,
+  "actualHours": 6.647,
+  "longestGapMs": 18508,
+  "longestGap": {
+    "from": "2026-12-22T15:14:33.895Z",
+    "to": "2026-12-22T15:14:52.403Z"
+  },
+  "batchFiles": 5670,
+  "batchesCompleted": 5670,
+  "uniqueBatchesCompleted": 5670,
+  "duplicateBatches": [],
+  "invalidBatchFiles": [],
+  "totalRuns": 56700,
+  "failuresByTest": {
+    "intentionally flaky invoice date matches the UTC order date": {
+      "runs": 18900,
+      "failures": 0
+    },
+    "intentionally flaky reserves stock for a bulk order": {
+      "runs": 18900,
+      "failures": 0
+    },
+    "intentionally flaky widget stock is still full": {
+      "runs": 18900,
+      "failures": 9345
+    },
+    "intentionally flaky ledger records the payment after a short wait": {
+      "runs": 18900,
+      "failures": 0
+    },
+    "intentionally flaky routes to the east warehouse": {
+      "runs": 18900,
+      "failures": 4677
+    },
+    "orders totals with tax": {
+      "runs": 18900,
+      "failures": 0
+    },
+    "orders flags empty orders": {
+      "runs": 18900,
+      "failures": 0
+    },
+    "pricing sums line items": {
+      "runs": 18900,
+      "failures": 0
+    },
+    "pricing applies a percentage discount": {
+      "runs": 18900,
+      "failures": 0
+    },
+    "pricing rejects out-of-range discounts": {
+      "runs": 18900,
+      "failures": 0
+    },
+    "pricing computes tax": {
+      "runs": 18900,
+      "failures": 0
+    },
+    "pricing formats money": {
+      "runs": 18900,
+      "failures": 0
+    }
+  },
+  "failuresByCondition": {
+    "tz": {
+      "UTC": {
+        "runs": 11340,
+        "failures": 2371
+      },
+      "America/Los_Angeles": {
+        "runs": 11340,
+        "failures": 2413
+      },
+      "Asia/Tokyo": {
+        "runs": 11340,
+        "failures": 2333
+      },
+      "Pacific/Auckland": {
+        "runs": 11340,
+        "failures": 2252
+      },
+      "Europe/London": {
+        "runs": 11340,
+        "failures": 2340
+      }
+    },
+    "delayMs": {
+      "0": {
+        "runs": 15120,
+        "failures": 4686
+      },
+      "5": {
+        "runs": 15120,
+        "failures": 2303
+      },
+      "20": {
+        "runs": 15120,
+        "failures": 2351
+      },
+      "60": {
+        "runs": 11340,
+        "failures": 2369
+      }
+    }
+  },
+  "failuresByTestAndCondition": {
+    "intentionally flaky invoice date matches the UTC order date": {
+      "tz": {
+        "UTC": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "America/Los_Angeles": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Asia/Tokyo": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Pacific/Auckland": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Europe/London": {
+          "runs": 3780,
+          "failures": 0
+        }
+      },
+      "delayMs": {
+        "0": {
+          "runs": 7560,
+          "failures": 0
+        },
+        "5": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "20": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "60": {
+          "runs": 3780,
+          "failures": 0
+        }
+      }
+    },
+    "intentionally flaky reserves stock for a bulk order": {
+      "tz": {
+        "UTC": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "America/Los_Angeles": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Asia/Tokyo": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Pacific/Auckland": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Europe/London": {
+          "runs": 3780,
+          "failures": 0
+        }
+      },
+      "delayMs": {
+        "0": {
+          "runs": 7560,
+          "failures": 0
+        },
+        "5": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "20": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "60": {
+          "runs": 3780,
+          "failures": 0
+        }
+      }
+    },
+    "intentionally flaky widget stock is still full": {
+      "tz": {
+        "UTC": {
+          "runs": 3780,
+          "failures": 1891
+        },
+        "America/Los_Angeles": {
+          "runs": 3780,
+          "failures": 1944
+        },
+        "Asia/Tokyo": {
+          "runs": 3780,
+          "failures": 1847
+        },
+        "Pacific/Auckland": {
+          "runs": 3780,
+          "failures": 1797
+        },
+        "Europe/London": {
+          "runs": 3780,
+          "failures": 1866
+        }
+      },
+      "delayMs": {
+        "0": {
+          "runs": 7560,
+          "failures": 3773
+        },
+        "5": {
+          "runs": 3780,
+          "failures": 1832
+        },
+        "20": {
+          "runs": 3780,
+          "failures": 1876
+        },
+        "60": {
+          "runs": 3780,
+          "failures": 1864
+        }
+      }
+    },
+    "intentionally flaky ledger records the payment after a short wait": {
+      "tz": {
+        "UTC": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "America/Los_Angeles": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Asia/Tokyo": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Pacific/Auckland": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Europe/London": {
+          "runs": 3780,
+          "failures": 0
+        }
+      },
+      "delayMs": {
+        "0": {
+          "runs": 7560,
+          "failures": 0
+        },
+        "5": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "20": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "60": {
+          "runs": 3780,
+          "failures": 0
+        }
+      }
+    },
+    "intentionally flaky routes to the east warehouse": {
+      "tz": {
+        "UTC": {
+          "runs": 3780,
+          "failures": 955
+        },
+        "America/Los_Angeles": {
+          "runs": 3780,
+          "failures": 969
+        },
+        "Asia/Tokyo": {
+          "runs": 3780,
+          "failures": 929
+        },
+        "Pacific/Auckland": {
+          "runs": 3780,
+          "failures": 879
+        },
+        "Europe/London": {
+          "runs": 3780,
+          "failures": 945
+        }
+      },
+      "delayMs": {
+        "0": {
+          "runs": 7560,
+          "failures": 1856
+        },
+        "5": {
+          "runs": 3780,
+          "failures": 921
+        },
+        "20": {
+          "runs": 3780,
+          "failures": 958
+        },
+        "60": {
+          "runs": 3780,
+          "failures": 942
+        }
+      }
+    },
+    "orders totals with tax": {
+      "tz": {
+        "UTC": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "America/Los_Angeles": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Asia/Tokyo": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Pacific/Auckland": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Europe/London": {
+          "runs": 3780,
+          "failures": 0
+        }
+      },
+      "delayMs": {
+        "0": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "5": {
+          "runs": 7560,
+          "failures": 0
+        },
+        "20": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "60": {
+          "runs": 3780,
+          "failures": 0
+        }
+      }
+    },
+    "orders flags empty orders": {
+      "tz": {
+        "UTC": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "America/Los_Angeles": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Asia/Tokyo": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Pacific/Auckland": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Europe/London": {
+          "runs": 3780,
+          "failures": 0
+        }
+      },
+      "delayMs": {
+        "0": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "5": {
+          "runs": 7560,
+          "failures": 0
+        },
+        "20": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "60": {
+          "runs": 3780,
+          "failures": 0
+        }
+      }
+    },
+    "pricing sums line items": {
+      "tz": {
+        "UTC": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "America/Los_Angeles": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Asia/Tokyo": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Pacific/Auckland": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Europe/London": {
+          "runs": 3780,
+          "failures": 0
+        }
+      },
+      "delayMs": {
+        "0": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "5": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "20": {
+          "runs": 7560,
+          "failures": 0
+        },
+        "60": {
+          "runs": 3780,
+          "failures": 0
+        }
+      }
+    },
+    "pricing applies a percentage discount": {
+      "tz": {
+        "UTC": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "America/Los_Angeles": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Asia/Tokyo": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Pacific/Auckland": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Europe/London": {
+          "runs": 3780,
+          "failures": 0
+        }
+      },
+      "delayMs": {
+        "0": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "5": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "20": {
+          "runs": 7560,
+          "failures": 0
+        },
+        "60": {
+          "runs": 3780,
+          "failures": 0
+        }
+      }
+    },
+    "pricing rejects out-of-range discounts": {
+      "tz": {
+        "UTC": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "America/Los_Angeles": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Asia/Tokyo": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Pacific/Auckland": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Europe/London": {
+          "runs": 3780,
+          "failures": 0
+        }
+      },
+      "delayMs": {
+        "0": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "5": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "20": {
+          "runs": 7560,
+          "failures": 0
+        },
+        "60": {
+          "runs": 3780,
+          "failures": 0
+        }
+      }
+    },
+    "pricing computes tax": {
+      "tz": {
+        "UTC": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "America/Los_Angeles": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Asia/Tokyo": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Pacific/Auckland": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Europe/London": {
+          "runs": 3780,
+          "failures": 0
+        }
+      },
+      "delayMs": {
+        "0": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "5": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "20": {
+          "runs": 7560,
+          "failures": 0
+        },
+        "60": {
+          "runs": 3780,
+          "failures": 0
+        }
+      }
+    },
+    "pricing formats money": {
+      "tz": {
+        "UTC": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "America/Los_Angeles": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Asia/Tokyo": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Pacific/Auckland": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "Europe/London": {
+          "runs": 3780,
+          "failures": 0
+        }
+      },
+      "delayMs": {
+        "0": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "5": {
+          "runs": 3780,
+          "failures": 0
+        },
+        "20": {
+          "runs": 7560,
+          "failures": 0
+        },
+        "60": {
+          "runs": 3780,
+          "failures": 0
+        }
+      }
+    }
+  }
+}

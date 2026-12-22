@@ -1,0 +1,50 @@
+MILESTONE 3: the fix loop. Milestones 1 and 2 work. Do not build the
+newspaper yet.
+
+A. HUNG JURY
+- New verdict: if the cause is confirmed and both quotes are real but
+  nobody concedes, the verdict is "hung jury". It still goes to the
+  Surgeon, with both arguments, and is marked for human review.
+- Re-judge the saved Invoice date trial without new AI calls.
+
+B. SURGEON = TIRION, started by Omega
+- An Omega workflow step starts Tirion headless on each case, using
+  `tirion --prompt @file --format result-json --cd <copy> --timeout`.
+  Check `tirion help` for the exact flags. Use omega-core's shell
+  subagent supervisor if it fits.
+- Tirion works only in a separate clone outside this folder, on a new
+  branch per case. It never waits for a human, and it never gets
+  GEMINI_API_KEY or a GitHub token. Refused actions fail the attempt.
+- The prompt has the case, both arguments and the SonarQube findings.
+  Use sparse checkout so ANSWERS.md is not in the clone at all.
+- Exit code 75 or a lost connection: wait and retry the same case.
+
+C. JUDGE = plain code, no AI
+- Reject a diff that deletes, skips or weakens a test or assertion, adds
+  retries or sleeps, or changes files unrelated to the case.
+- Rerun the test 200 times, half under the failing conditions. Need
+  200 passes. Stable tests and typecheck must pass too.
+- Then push the branch and open a pull request to main. Wait for the
+  SonarQube Cloud quality gate on that pull request, and read its new
+  issues. No result means NOT passed.
+- Any failure goes back to Tirion with the reason and the SonarQube
+  issues. 3 attempts at most, then "needs human".
+- Merge only when every check passes. Never push to main directly and
+  never change the quality gate.
+
+D. SAFETY AND PROOF
+- Get the GitHub token from `git credential fill` only for GitHub
+  calls. Never print, log or commit it.
+- Save every step. After a crash, never repeat a finished Tirion run,
+  pull request or merge.
+- Log each handoff with real timestamps: Omega to Tirion, Tirion's exit
+  code and cost, Judge result, SonarQube result, merge.
+- Add `npm run fix -- --run <run-id>`. Unit tests use fakes for Tirion,
+  GitHub and SonarQube.
+- Fix the log so trial.started is written before the first agent turn.
+
+First check that the SonarQube Cloud API can read this public project's
+pull request gate and issues, and tell me if a token is needed.
+Show me a short plan and wait for my approval. Build in small steps, one
+commit each. Finish with one real fix of the Invoice date case, and ask
+me before the first real merge.

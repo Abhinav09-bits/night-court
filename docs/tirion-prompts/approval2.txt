@@ -1,0 +1,21 @@
+Plan approved, with these changes:
+
+1. Use Omega for real. The agents, their Gemini provider, the turns and
+   the handoffs must run through omega-core's own agent runtime and
+   workflow. Do not call Gemini directly with your own HTTP client.
+   If omega-core cannot do something, stop and tell me.
+2. Split the verdict into two parts.
+   Cause: each side gives conditions where the test should FAIL and
+   conditions where it should PASS. Plain code reruns both and checks
+   which predictions came true.
+   Fault: each side names the exact file and line to blame and quotes
+   it. Plain code checks that the quote is real. In the rebuttal a
+   side may concede. If one side concedes and the cause is confirmed,
+   the other side wins. Otherwise the verdict is "needs human".
+3. Do not add trial events to the finished 6-hour log. Write them to
+   runs/<run-id>/trial/log.jsonl.
+4. Never pass GEMINI_API_KEY to the processes that run the tests.
+5. Use the "Invoice date" test for the first real trial.
+6. Stop and show me the results before you start Milestone 3.
+
+Build now, in small steps, with one commit per step.

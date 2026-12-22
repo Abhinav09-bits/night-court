@@ -1,0 +1,25 @@
+MILESTONE 4, tonight: one command for the official 6-hour run.
+Keep it small. No newspaper yet.
+
+1. Add `npm run night -- --hours 6` and `npm run night:resume`.
+   Loop until the deadline, using performance.now():
+   a. a Detective round,
+   b. a trial for each flaky test that has no trial yet,
+   c. the fix loop for each verdict that allows a fix,
+   d. repeat.
+   Pass --allow-merge to the fix loop. The existing policy still keeps
+   hung juries and test edits for me.
+2. One run folder, one log.jsonl with real times and seq, and a
+   night.started and night.finished event.
+3. Resume after a kill must continue the same run and deadline and
+   never repeat a finished batch, trial, Tirion run, pull request or
+   merge. Add a test that kills it during a trial and during a fix.
+4. If Gemini, Tirion, GitHub or SonarQube fail, log it, wait with
+   backoff, and carry on with other work. Never stop the whole night
+   for one failure, and never ask me anything.
+5. Run the full test suite and typecheck, commit, and push to main.
+6. Then do a 15-minute rehearsal: `npm run night -- --hours 0.25`.
+   Kill it once in the middle, resume it, and show me the log check:
+   no duplicates, and the events from each stage.
+
+Build now with one commit per step. Stop after the rehearsal and tell me.

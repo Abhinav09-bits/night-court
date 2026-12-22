@@ -1,0 +1,30 @@
+MILESTONE 3 PLAN. Details are in milestone3.txt and approval3.txt.
+If your memory is empty, read all three files and check git log.
+
+DONE: 1 log order. 2 hung jury and rejudge. Also done: real clock
+times with seq, and our own flaky test.
+
+TO DO, one commit each, in this order:
+3. Fix state and `npm run fix -- --run <id>`. Save each case under
+   runs/<id>/fix/<case>/. Never repeat a finished Tirion run, pull
+   request or merge. Log every handoff.
+4. Clone setup: fresh clone from the latest origin/main, sparse checkout
+   without ANSWERS.md, new branch per case, no git remote, scrubbed
+   environment, GIT_CONFIG_GLOBAL=/dev/null, GIT_TERMINAL_PROMPT=0.
+5. Surgeon: an Omega workflow step runs `tirion --prompt @file
+   --format result-json --result-file <f> --cd <clone> --timeout 1200`
+   with fail-on-ask. Exit 75 or a lost connection: wait and retry
+   without counting an attempt. Log the cost.
+6. Clerk: an Omega agent that turns SonarQube issues and the Judge's
+   reason into short instructions for the next attempt.
+7. Judge: plain code. Diff rules, 200 reruns, stable tests, typecheck.
+   Test edits and hung juries wait for my merge.
+8. GitHub and SonarQube clients, with fakes for tests.
+9. The loop: Judge, Clerk, Surgeon again. 3 attempts, then "needs
+   human". Test crash and resume.
+
+STOP after step 9 and tell me. Step 10 is the real run of the Invoice
+date case. Ask me before any merge.
+
+Also: use performance.now() for every duration and for the --hours
+limit inside one process, because this laptop's clock can jump.

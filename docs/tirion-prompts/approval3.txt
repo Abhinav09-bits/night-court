@@ -1,0 +1,24 @@
+Plan approved, with these additions:
+
+1. Keep my GitHub login away from Tirion. Its clone must have no git
+   remote, and its process must run with GIT_CONFIG_GLOBAL=/dev/null
+   and GIT_TERMINAL_PROMPT=0, so it cannot push or read saved logins.
+   Only the GitHub client may push. Do not use --allow-network.
+2. Run all checks on Tirion's changes with the same scrubbed
+   environment as the Detective.
+3. Tirion may edit a test if the test is at fault, but never remove or
+   loosen an assertion. If a fix changes a test file, run all checks,
+   open the pull request and leave the merge to me. Other fixes may
+   merge by themselves. A hung jury is always marked for my review.
+4. Always start each clone from the latest main, one case at a time.
+5. Add a Clerk: a real Omega agent that reads the SonarQube issues and
+   the Judge's reason after a failed attempt, and writes the short
+   instructions for Tirion's next attempt. Count it in the AI call cap.
+   Also add open SonarQube issues for the related files to each case.
+6. Limit each Tirion run to 20 minutes and log its cost. Wait up to 15
+   minutes for SonarQube.
+7. If `tirion --help` has no JSON output or timeout flag, tell me what
+   it has and use an outer timeout.
+
+Build now, in small steps, one commit each. Do not stop between steps
+unless you are blocked. Still ask me before the first real merge.
