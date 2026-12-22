@@ -55,13 +55,13 @@ describe("morning report", () => {
       expect(html).toContain("<h1>The Night Court Times</h1>");
       expect(html).toContain("Run run-fake");
       expect(html).toContain("Morning edition");
-      expect(html).toContain("1 FIX READY, WAITING FOR A HUMAN TO MERGE — 1 JURY HUNG — 1 CASE NEEDS A HUMAN");
-      expect(html).toContain("waits for a person because: a test file was edited");
+      expect(html).toContain("“case one” found guilty, fix awaits your signature");
+      expect(html).toContain("waiting for you because a test file was edited");
       expect(html).toContain("x".repeat(300));
       expect(html).toContain('<span class="n">2</span><span class="l">Rounds</span>');
-      expect(text).toContain("1 FIX READY, WAITING FOR A HUMAN TO MERGE — 1 JURY HUNG — 1 CASE NEEDS A HUMAN");
-      expect(text).toContain("Open pull request #7: https://example.test/pull/7");
-      expect(text).toContain("waits for a person because: a test file was edited");
+      expect(text).toContain("“case one” found guilty, fix awaits your signature");
+      expect(text).toContain("[PR #7](https://example.test/pull/7) — waiting for you because a test file was edited.");
+      expect(text).toContain("waiting for you because a test file was edited");
       expect(text).toContain('Hung jury: "case three"');
       expect(text).toContain('Needs human: "case two"');
       expect(text).not.toContain("…");

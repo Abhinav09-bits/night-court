@@ -3,6 +3,8 @@ export interface ReportFront {
   readonly runId: string;
   /** Long date of the night's start (UTC). */
   readonly date: string;
+  /** The same date in UTC, shown in small print after `date`. */
+  readonly dateSmall?: string;
   readonly edition: string;
   readonly status: string;
   readonly model?: string;
@@ -17,7 +19,9 @@ function inline(s: string): string {
   return esc(s)
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/(https?:\/\/[^\s<)]+)/g, (u) => (u.includes("<code>") ? u : `<a href="${u}">${u}</a>`));
+    .replace(/&lt;small&gt;([^<&]*)&lt;\/small&gt;/g, "<small>$1</small>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)<]+)\)|(https?:\/\/[^\s<)]+)/g, (m, text?: string, href?: string, bare?: string) =>
+      text && href ? `<a href="${href}">${text}</a>` : bare && !bare.includes("<code>") ? `<a href="${bare}">${bare}</a>` : m);
 }
 
 const CSS = `
@@ -29,6 +33,7 @@ main{max-width:980px;margin:1.5rem auto;padding:1.5rem 2rem;background:var(--pap
 .masthead h1{font:900 clamp(2rem,8vw,3.6rem)/1.1 "Playfair Display",Georgia,"Times New Roman",serif;margin:0;letter-spacing:.02em}
 .dateline{display:flex;justify-content:space-between;gap:.5rem 1.5rem;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding:.3rem 0;font-size:.9rem;font-variant:small-caps}
 h2.headline{font:900 clamp(2rem,7vw,3.4rem)/1.08 "Playfair Display",Georgia,"Times New Roman",serif;margin:1.2rem 0 .4rem;text-transform:uppercase;overflow-wrap:anywhere}
+small{font-size:.72em;opacity:.75;font-style:normal}
 p.subhead{font-style:italic;font-size:1.2rem;line-height:1.4;margin:0 0 1.2rem;border-bottom:1px solid #8a8472;padding-bottom:.9rem}
 h2{font:700 1.2rem/1.2 Georgia,serif;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--ink);margin:1.8rem 0 .8rem}
 h3{font-size:1.1rem;margin:0 0 .3rem}
@@ -153,7 +158,7 @@ export function renderHtml(front: ReportFront, lines: readonly string[]): string
 <style>${CSS}</style></head>
 <body><main>
 <header class="masthead"><h1>The Night Court Times</h1></header>
-<div class="dateline"><span>${esc(front.date)}</span><span>${esc(front.edition)}</span><span>Run ${esc(front.runId)}</span><span>status: ${esc(front.status)}${front.model ? ` · model ${esc(front.model)}` : ""}</span></div>
+<div class="dateline"><span>${esc(front.date)}${front.dateSmall ? ` <small>${esc(front.dateSmall)}</small>` : ""}</span><span>${esc(front.edition)}</span><span>Run ${esc(front.runId)}</span><span>status: ${esc(front.status)}${front.model ? ` · model ${esc(front.model)}` : ""}</span></div>
 <h2 class="headline">${esc(front.headline)}</h2>
 <p class="subhead">${esc(front.subhead)}</p>
 ${parts.join("\n")}

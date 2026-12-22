@@ -24,12 +24,21 @@ const str = (v: unknown): string => (typeof v === "string" ? v : v === undefined
 /** The full text on one line: whitespace collapsed, secrets redacted, nothing cut off. */
 const clip = (s: string): string => redact(s).replace(/\s+/g, " ").trim();
 
+const IST_FMT = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+const UTC_FMT = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", hour: "2-digit", minute: "2-digit", hour12: false });
+/** A timestamp in IST first, with the UTC time in small print. Unparseable input is returned unchanged. */
+function when(ts: string): string {
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return ts;
+  return `${IST_FMT.format(d).replace(",", "")} IST <small>${UTC_FMT.format(d)} UTC</small>`;
+}
+
 /** Why a pull request waits for a person, from the saved verdict and judge steps; undefined when no review rule applies. */
 function waitCause(f: CaseFix): string | undefined {
   const hungJury = f.verdict === "hung jury";
   const testEdited = Object.keys(f.steps).some((k) => /^a\d+\.judge$/.test(k) && (f.steps[k] as { testsChanged?: boolean }).testsChanged === true);
-  if (hungJury && testEdited) return "hung jury and a test file was edited";
-  if (hungJury) return "hung jury";
+  if (hungJury && testEdited) return "the jury hung and a test file was edited";
+  if (hungJury) return "the jury hung";
   if (testEdited) return "a test file was edited";
   return undefined;
 }
@@ -67,15 +76,14 @@ function readDirJson<T>(dir: string, pick: (name: string) => string): T[] {
 function headline(cases: readonly CaseFix[], trials: readonly TrialResult[], hung: number, needsHuman: number, failedAttempts: number, h: number): string {
   const merged = cases.filter((c) => c.status === "merged");
   const waiting = cases.filter((c) => c.status === "awaiting human merge");
-  if (merged.length > 0) return `${merged.length} FLAKY TEST${merged.length > 1 ? "S" : ""} FIXED AND MERGED OVERNIGHT`;
-  const hungText = `${hung} JUR${hung > 1 ? "IES" : "Y"} HUNG`;
-  const needsText = `${needsHuman} CASE${needsHuman > 1 ? "S" : ""} NEED${needsHuman > 1 ? "" : "S"} A HUMAN`;
-  if (waiting.length > 0) return `${waiting.length} FIX READY, WAITING FOR A HUMAN TO MERGE${hung > 0 ? ` — ${hungText}` : ""}${needsHuman > 0 ? ` — ${needsText}` : ""}`;
-  if (hung > 0) return `${hungText} AFTER A ${h.toFixed(1)}-HOUR SITTING${needsHuman > 0 ? ` — ${needsText}` : ""}`;
-  if (needsHuman > 0) return `${needsText} AFTER A ${h.toFixed(1)}-HOUR SITTING`;
-  if (failedAttempts > 0) return `${failedAttempts} REPAIR ATTEMPT${failedAttempts > 1 ? "S" : ""} FAILED, NOBODY MERGED`;
-  if (trials.length > 0) return `${trials.length} CASE${trials.length > 1 ? "S" : ""} HEARD, NO REPAIRS NEEDED`;
-  return `QUIET NIGHT: ${h.toFixed(1)} HOURS, NO CASES FILED`;
+  const name = (c: CaseFix): string => `“${clip(c.testName)}”`;
+  if (merged.length > 0) return merged.length === 1 ? `${name(merged[0] as CaseFix)} fixed and merged overnight` : `${merged.length} flaky tests fixed and merged overnight`;
+  if (waiting.length > 0) return waiting.length === 1 ? `${name(waiting[0] as CaseFix)} found guilty, fix awaits your signature` : `${waiting.length} tests found guilty, fixes await your signature`;
+  if (hung > 0) return `Jury hangs after a ${h.toFixed(1)}-hour sitting`;
+  if (needsHuman > 0) return `Court stumped: a human is needed`;
+  if (failedAttempts > 0) return `Repairs failed overnight, nobody merged`;
+  if (trials.length > 0) return `Cases heard, no repairs needed`;
+  return `Quiet night: no cases filed`;
 }
 
 export interface ReportParts {
@@ -121,7 +129,9 @@ export function buildReportParts(runsRoot: string, runId: string): ReportParts {
       if (m && f.status !== "merged") {
         const pr = f.steps[k] as { number: number; url: string };
         const cause = f.status === "awaiting human merge" ? waitCause(f) : undefined;
-        attention.push(`- Open pull request #${pr.number}: ${pr.url} (${f.status}${cause ? `, waits for a person because: ${cause}` : ""}${f.statusReason ? `; ${f.statusReason}` : ""})`);
+        const link = `[PR #${pr.number}](${pr.url})`;
+        const why = f.status === "awaiting human merge" ? (cause ? `waiting for you because ${cause}.` : "waiting for you to merge.") : `${f.status}${f.statusReason ? `: ${clip(f.statusReason).replace(/\.$/, "")}` : ""}.`;
+        attention.push(`- ${link} — ${why}`);
       }
     }
     if (f.status === "needs human") attention.push(`- Case "${f.testName}" needs a human: ${f.statusReason ?? "no reason saved"}`);
@@ -132,8 +142,8 @@ export function buildReportParts(runsRoot: string, runId: string): ReportParts {
 
   // numbers
   L.push("## The night in numbers", "");
-  L.push(`- Start: ${s.start}`, `- End (last log event): ${s.end}`, `- Hours: ${s.actualHours} (planned ${s.plannedHours})`);
-  L.push(`- Longest gap between log events: ${dur(s.longestGapMs)} (${s.longestGap.from} → ${s.longestGap.to})`);
+  L.push(`- Start: ${when(s.start)}`, `- End (last log event): ${when(s.end)}`, `- Hours: ${s.actualHours} (planned ${s.plannedHours})`);
+  L.push(`- Longest gap between log events: ${dur(s.longestGapMs)} from ${when(s.longestGap.from)} to ${when(s.longestGap.to)}`);
   L.push(`- Rounds: ${count("round.finished")}`, `- Batches completed: ${s.uniqueBatchesCompleted} (${s.batchFiles} batch files)`);
   L.push(`- Test runs: ${s.totalRuns}`, `- Duplicate batches: ${s.duplicateBatches.length}`, "");
 
@@ -158,11 +168,11 @@ export function buildReportParts(runsRoot: string, runId: string): ReportParts {
         `Tirion exit ${sg.exitCode}${sg.durationMs ? ` after ${dur(sg.durationMs)}` : ""}`,
         `Judge: ${judge ? (judge.passed ? `passed${judge.reruns ? ` (${judge.reruns.passes}/${judge.reruns.runs} reruns)` : ""}` : `failed (${judge.reasons.map((r) => clip(r)).join("; ")})`) : "not reached"}`,
         `SonarQube gate: ${sonar ? `${sonar.status}, ${sonar.issues.length} new issue(s)` : "not reached"}`,
-        `PR: ${pr ? `#${pr.number} ${pr.url}` : "none"}`
+        `PR: ${pr ? `[PR #${pr.number}](${pr.url})` : "none"}`
       ];
       L.push(`- Attempt ${n}: ${parts.join(" · ")}`);
     }
-    L.push(`- Merged or waiting: ${f.status === "merged" ? "merged" : f.status === "awaiting human merge" ? `waiting for a person${waitCause(f) ? ` (${waitCause(f)})` : ""}` : f.status}`, "");
+    L.push(`- Merged or waiting: ${f.status === "merged" ? "merged" : f.status === "awaiting human merge" ? `waiting for you${waitCause(f) ? ` because ${waitCause(f)}` : ""}` : f.status}`, "");
   }
 
   // what went wrong
@@ -172,9 +182,9 @@ export function buildReportParts(runsRoot: string, runId: string): ReportParts {
     const shortMin = Math.round((s.plannedHours - s.actualHours) * 60);
     const activity = ev.filter((e) => COURT_OR_FIX.test(e.event) && typeof e.ts === "string");
     const last = activity[activity.length - 1];
-    wrong.push(`- Night ran ${s.actualHours} h of wall-clock time (start to last log event), ${shortMin} min below the ${s.plannedHours} h planned. ${last ? `Last court or fix activity: ${last.event} at ${str(last.ts)}.` : "Detective only: no court or fix activity."}`);
+    wrong.push(`- Night ran ${s.actualHours} h of wall-clock time (start to last log event), ${shortMin} min below the ${s.plannedHours} h planned. ${last ? `Last court or fix activity: ${last.event} at ${when(str(last.ts))}.` : "Detective only: no court or fix activity."}`);
   }
-  for (const e of failedAttempts) wrong.push(`- Failed attempt ${str(e.attempt)} on ${str(e.case)}: ${clip(str(e.reason))} (${str(e.ts)})`);
+  for (const e of failedAttempts) wrong.push(`- Failed attempt ${str(e.attempt)} on ${str(e.case)}: ${clip(str(e.reason))}, at ${when(str(e.ts))}`);
   const groups: [string, string][] = [
     ["model.call.failed", "Failed AI call"],
     ["model.call.refused", "AI call refused (cap)"],
@@ -194,7 +204,7 @@ export function buildReportParts(runsRoot: string, runId: string): ReportParts {
     if (hits.length === 0) continue;
     const first = hits[0] as Ev;
     const detail = first.error ?? first.reason ?? first.problem ?? first.task ?? "";
-    wrong.push(`- ${label}: ${hits.length}× (first at ${str(first.ts)}${detail ? `: ${clip(str(detail))}` : ""})`);
+    wrong.push(`- ${label}: ${hits.length}× (first at ${when(str(first.ts))}${detail ? `: ${clip(str(detail))}` : ""})`);
   }
   const quotaHits = ev.filter((e) => e.event === "model.call.failed" && /429|quota|rate.?limit/i.test(str(e.error))).length;
   if (quotaHits > 0) wrong.push(`- Quota / rate limit errors among failed AI calls: ${quotaHits}`);
@@ -224,7 +234,8 @@ export function buildReportParts(runsRoot: string, runId: string): ReportParts {
   const subhead = `${count("round.finished")} rounds, ${s.totalRuns} test runs, ${trials.length} case${trials.length === 1 ? "" : "s"} heard; ${openPrs} open pull request${openPrs === 1 ? "" : "s"}, ${hung.length} hung jury, ${needsHuman.length} needs human.`;
   const front: ReportFront = {
     runId,
-    date: new Date(s.start).toLocaleDateString("en-GB", { dateStyle: "full", timeZone: "UTC" }) + " (UTC)",
+    date: new Date(s.start).toLocaleDateString("en-GB", { dateStyle: "full", timeZone: "Asia/Kolkata" }) + " (IST)",
+    dateSmall: new Date(s.start).toLocaleDateString("en-GB", { dateStyle: "full", timeZone: "UTC" }) + " UTC",
     edition: "Morning edition",
     status: meta.status,
     ...(meta.model ? { model: meta.model } : {}),
