@@ -78,7 +78,7 @@ function relatedFiles(cwd: string, file: string, testText: string): SourceFile[]
   const out: SourceFile[] = [];
   const src = safeReadText(cwd, file);
   for (const m of src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"(\.[^"]+)"/g)) {
-    const names = (m[1] ?? "").split(",").map((s) => s.trim().replace(/^type\s+/, "").split(/\s+as\s+/)[0] ?? "").filter(Boolean);
+    const names = (m[1] ?? "").split(",").map((s) => s.trim().replace(/^type\s{1,20}/, "").split(/\s{1,20}as\s{1,20}/)[0] ?? "").filter(Boolean);
     if (!names.some((n) => hasWord(testText, n))) continue;
     const rel = posix.join(dirname(file), m[2] as string);
     if (out.some((o) => o.path === rel)) continue;
