@@ -22,7 +22,7 @@ function inline(s: string): string {
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/&lt;small&gt;([^<&]*)&lt;\/small&gt;/g, "<small>$1</small>")
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)<]+)\)|(https?:\/\/[^\s<)]+)/g, (m, text?: string, href?: string, bare?: string) =>
+    .replace(/\[([^\]]{1,300})\]\((https?:\/\/[^\s)<]{1,1000})\)|(https?:\/\/[^\s<)]{1,1000})/g, (m, text?: string, href?: string, bare?: string) =>
       text && href ? `<a href="${href}">${text}</a>` : bare && !bare.includes("<code>") ? `<a href="${bare}">${bare}</a>` : m);
 }
 

@@ -3,6 +3,15 @@ import { dirname, join, posix, resolve, sep } from "node:path";
 import type { BatchResult } from "./detective.ts";
 import { atomicWriteJson, readJson, redact, runPaths } from "./store.ts";
 
+/** True when `word` occurs in `text` as a whole identifier (not inside a longer one). No regex built from input. */
+function hasWord(text: string, word: string): boolean {
+  const isId = (ch: string | undefined): boolean => ch !== undefined && /\w/.test(ch);
+  for (let i = text.indexOf(word); i >= 0 && word !== ""; i = text.indexOf(word, i + 1)) {
+    if (!isId(text[i - 1]) && !isId(text[i + word.length])) return true;
+  }
+  return false;
+}
+
 export interface Tally {
   runs: number;
   failures: number;
@@ -70,7 +79,7 @@ function relatedFiles(cwd: string, file: string, testText: string): SourceFile[]
   const src = safeReadText(cwd, file);
   for (const m of src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"(\.[^"]+)"/g)) {
     const names = (m[1] ?? "").split(",").map((s) => s.trim().replace(/^type\s+/, "").split(/\s+as\s+/)[0] ?? "").filter(Boolean);
-    if (!names.some((n) => new RegExp(`\\b${n}\\b`).test(testText))) continue;
+    if (!names.some((n) => hasWord(testText, n))) continue;
     const rel = posix.join(dirname(file), m[2] as string);
     if (out.some((o) => o.path === rel)) continue;
     const lines = safeReadText(cwd, rel).split("\n").slice(0, 150);

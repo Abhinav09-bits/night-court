@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { gitBin } from "./bin.ts";
 import { redact } from "./store.ts";
 
 export interface PullRequest {
@@ -20,7 +21,7 @@ export function repoOf(remoteUrl: string): { owner: string; repo: string } {
 }
 
 /** Read the saved GitHub login from git's credential helper. Called only right before a GitHub call. */
-export function tokenFromGit(run: (input: string) => string = (input) => execFileSync("git", ["credential", "fill"], { input, encoding: "utf8", env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } })): string {
+export function tokenFromGit(run: (input: string) => string = (input) => execFileSync(gitBin(), ["credential", "fill"], { input, encoding: "utf8", env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } })): string {
   const out = run("protocol=https\nhost=github.com\n\n");
   const m = out.match(/^password=(.+)$/m);
   if (!m?.[1]) throw new Error("git credential fill returned no GitHub password");
@@ -65,7 +66,7 @@ export function githubClient(o: GitHubOptions): GitHubClient {
       };
       const args = ["push", `https://github.com/${owner}/${repo}.git`, `refs/heads/${branch}:refs/heads/${branch}`];
       try {
-        (o.pushRunner ?? ((a, cwd, e) => void execFileSync("git", a, { cwd, env: e, stdio: "pipe" })))(args, cloneDir, env);
+        (o.pushRunner ?? ((a, cwd, e) => void execFileSync(gitBin(), a, { cwd, env: e, stdio: "pipe" })))(args, cloneDir, env);
       } catch (e) {
         throw new Error(redact(`git push failed: ${e instanceof Error ? e.message : String(e)}`).replaceAll(basic, "[REDACTED]").slice(0, 300));
       }

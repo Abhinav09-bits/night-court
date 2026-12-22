@@ -1,5 +1,6 @@
 import { execFile, execFileSync } from "node:child_process";
 import { dirname } from "node:path";
+import { gitBin } from "./bin.ts";
 import type { FlakyCase } from "./case.ts";
 import { cloneEnv } from "./clone.ts";
 import { DELAYS_MS, runFileOnce, TIMEZONES } from "./detective.ts";
@@ -19,7 +20,7 @@ export function isTestFile(path: string): boolean {
 
 /** Everything Tirion changed since the base commit, committed or not, as parsed hunks. */
 export function readDiff(cloneDir: string, baseSha: string): DiffFile[] {
-  const run = (args: string[]): string => execFileSync("git", args, { cwd: cloneDir, env: cloneEnv(), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const run = (args: string[]): string => execFileSync(gitBin(), args, { cwd: cloneDir, env: cloneEnv(), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   run(["add", "-A"]);
   const text = run(["diff", "--cached", "--no-color", "--no-renames", "-U0", baseSha]);
   const files: { path: string; status: DiffFile["status"]; added: string[]; removed: string[] }[] = [];
@@ -41,7 +42,7 @@ export function readDiff(cloneDir: string, baseSha: string): DiffFile[] {
 
 /** A use of expect/assert or a matcher call. An import line that only names `expect` is not an assertion. */
 const ASSERTION = /\b(expect|assert)\s*[.(<]|\.(toBe|toEqual|toThrow|toMatch|toContain)\w*\(/;
-const TEST_DECL = /\b(it|test|describe)\s*(\.\w+)?\s*\(/;
+const TEST_DECL = /\b(?:it|test|describe)\s{0,20}(?:\.\w{1,20})?\s{0,20}\(/;
 const SKIPS = /\.(skip|todo)\b|\b(xit|xtest|xdescribe)\s*\(|\bit\.fails\b/;
 const RETRIES_SLEEPS = /\bretry\b|\bretries\b|\bretryTimes\b|\bsleep\s*\(|\bsetTimeout\s*\(|\bwaitFor\s*\(|\bdelay\s*\(/i;
 /** Matchers that accept more than the exact value they replace. */

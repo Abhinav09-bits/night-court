@@ -49,7 +49,7 @@ export function discoverTestFiles(cwd: string): string[] {
     }
   };
   walk("demo-app/tests");
-  return out.sort();
+  return out.sort((a, b) => a.localeCompare(b));
 }
 
 export function roundWorkflow(runId: string, round: number, files: readonly string[]): AgentWorkflow {

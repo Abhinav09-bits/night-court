@@ -3,6 +3,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { AgentWorkflowRunner, OmegaRuntime, ToolRegistry, type AgentWorkflow } from "@future-agi/omega-core";
+import { tirionBin } from "./bin.ts";
 import { cloneEnv } from "./clone.ts";
 import { logHandoff, type FixStore } from "./fix-state.ts";
 import { redact, type RunLog } from "./store.ts";
@@ -43,7 +44,7 @@ export function tirionArgs(r: TirionRequest): string[] {
 /** Real Tirion: scrubbed environment, GIT_CONFIG_GLOBAL=/dev/null, and an outer timeout in case --timeout is ignored. */
 export const spawnTirion: TirionRunner = (r) =>
   new Promise((resolve) => {
-    const child = spawn("tirion", tirionArgs(r), { cwd: r.cloneDir, env: cloneEnv(), stdio: ["ignore", "ignore", "pipe"] });
+    const child = spawn(tirionBin(), tirionArgs(r), { cwd: r.cloneDir, env: cloneEnv(), stdio: ["ignore", "ignore", "pipe"] });
     let err = "";
     child.stderr.on("data", (d: Buffer) => {
       err = (err + d.toString()).slice(-4000);

@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { gitBin } from "./bin.ts";
 import { resumeCourt, startCourt } from "./court.ts";
 import { writeSummary } from "./summary.ts";
 import { createGeminiProvider, readGeminiKey, resolveModelName } from "./model.ts";
@@ -22,7 +23,7 @@ const cwd = process.cwd();
 const opts = { cwd, runsRoot: arg("runs-dir") ?? join(cwd, "runs") };
 const cmd = process.argv[2];
 
-const originUrl = (): string => execFileSync("git", ["remote", "get-url", "origin"], { cwd, encoding: "utf8" }).trim();
+const originUrl = (): string => execFileSync(gitBin(), ["remote", "get-url", "origin"], { cwd, encoding: "utf8" }).trim();
 const quota = quotaGate(join(opts.runsRoot, "quota.json"));
 const gemini = (name: string | undefined = arg("model")) => {
   const model = resolveModelName(name);

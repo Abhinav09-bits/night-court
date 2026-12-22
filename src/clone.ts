@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { gitBin } from "./bin.ts";
 import { scrubbedEnv } from "./detective.ts";
 
 /**
@@ -40,7 +41,7 @@ export interface CloneInfo {
 }
 
 function git(cwd: string, args: string[]): string {
-  return execFileSync("git", args, { cwd, env: cloneEnv(), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  return execFileSync(gitBin(), args, { cwd, env: cloneEnv(), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 }
 
 export function branchFor(runId: string, slug: string, prefix = "night-court"): string {
