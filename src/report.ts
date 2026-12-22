@@ -125,7 +125,7 @@ export function buildReportParts(runsRoot: string, runId: string): ReportParts {
   const attention: string[] = [];
   let openPrs = 0;
   for (const f of fixes) {
-    for (const k of Object.keys(f.steps).sort()) {
+    for (const k of Object.keys(f.steps).sort((a, b) => a.localeCompare(b))) {
       const m = /^a(\d+)\.pr$/.exec(k);
       if (m && f.status !== "merged") {
         const pr = f.steps[k] as { number: number; url: string };
@@ -211,7 +211,7 @@ export function buildReportParts(runsRoot: string, runId: string): ReportParts {
   const quotaHits = ev.filter((e) => e.event === "model.call.failed" && /429|quota|rate.?limit/i.test(str(e.error))).length;
   if (quotaHits > 0) wrong.push(`- Quota / rate limit errors among failed AI calls: ${quotaHits}`);
   for (const f of fixes) {
-    for (const k of Object.keys(f.steps).sort()) {
+    for (const k of Object.keys(f.steps).sort((a, b) => a.localeCompare(b))) {
       if (!/^a\d+\.surgeon$/.test(k)) continue;
       const sg = f.steps[k] as { resultFile?: string; exitCode: number };
       const r = sg.resultFile && existsSync(sg.resultFile) ? readJson<TirionResult>(sg.resultFile) : readJson<TirionResult>(join(fixDir, f.slug, `${k.split(".")[0]}.tirion-result.json`));
