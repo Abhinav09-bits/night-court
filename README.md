@@ -18,10 +18,6 @@ You start it before bed. It hunts flaky tests, argues each one in a mock court, 
 | Pull-the-plug tests | [crash-recovery](tests/crash-recovery.test.ts) · [crash-midbatch](tests/crash-midbatch.test.ts) |
 | Every prompt given to Tirion | [docs/tirion-prompts](docs/tirion-prompts) |
 | The flaky test Night Court found in its own code | [docs/our-own-flaky-test.md](docs/our-own-flaky-test.md) |
-| AI tools besides Tirion | Claude (planning), Gemini via Omega (agents' model) |
-
-- Morning report (real run): https://abhinav09-bits.github.io/night-court/morning-report/
-
 ## What a real night looked like
 
 Run `run-20261221T205853Z` (6 h planned, 5.96 h actual, from `runs/run-20261221T205853Z/morning-report.md`):
