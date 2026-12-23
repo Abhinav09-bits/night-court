@@ -4,7 +4,22 @@
 
 You start it before bed. It hunts flaky tests, argues each one in a mock court, has a coding agent repair the guilty ones, checks the repair with plain code and SonarQube, and opens a pull request. You wake up to one report and one PR to sign.
 
-- Video Link: (https://youtu.be/nVQf1ujUAM8?si=xczgx2tlUZKpUqmb)
+## Hackathon submission
+
+| What | Where |
+|---|---|
+| Demo video | [YouTube](https://youtu.be/nVQf1ujUAM8?si=xczgx2tlUZKpUqmb) |
+| Morning report (newspaper) | [Live page](https://abhinav09-bits.github.io/night-court/morning-report/) · [Markdown](runs/run-20261222T110300Z/morning-report.md) |
+| Log of the 6-hour unattended run | [runs/run-20261222T110300Z/log.jsonl](runs/run-20261222T110300Z/log.jsonl) |
+| Run summary (6.65 h, 56,700 test runs, 0 duplicates) | [summary.json](runs/run-20261222T110300Z/summary.json) |
+| SonarQube Cloud quality gate (main) | [Abhinav09-bits_night-court](https://sonarcloud.io/summary/overall?id=Abhinav09-bits_night-court&branch=main) |
+| Fixes the agents opened (Tirion as Surgeon) | [Pull requests](https://github.com/Abhinav09-bits/night-court/pulls?q=is%3Apr) |
+| First real fix: 200/200 reruns, SonarQube passed | [PR #1](https://github.com/Abhinav09-bits/night-court/pull/1) |
+| Pull-the-plug tests | [crash-recovery](tests/crash-recovery.test.ts) · [crash-midbatch](tests/crash-midbatch.test.ts) |
+| Every prompt given to Tirion | [docs/tirion-prompts](docs/tirion-prompts) |
+| The flaky test Night Court found in its own code | [docs/our-own-flaky-test.md](docs/our-own-flaky-test.md) |
+| AI tools besides Tirion | Claude (planning), Gemini via Omega (agents' model) |
+
 - Morning report (real run): https://abhinav09-bits.github.io/night-court/morning-report/
 
 ## What a real night looked like
