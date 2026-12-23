@@ -4,7 +4,7 @@
 
 You start it before bed. It hunts flaky tests, argues each one in a mock court, has a coding agent repair the guilty ones, checks the repair with plain code and SonarQube, and opens a pull request. You wake up to one report and one PR to sign.
 
-- Video: _TODO: add demo video link_
+- Video Link: (https://youtu.be/nVQf1ujUAM8?si=xczgx2tlUZKpUqmb)
 - Morning report (real run): https://abhinav09-bits.github.io/night-court/morning-report/
 
 ## What a real night looked like
